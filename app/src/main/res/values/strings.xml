@@ -418,4 +418,11 @@
   <string name="age_identity_delete_title">Delete identity?</string>
   <string name="age_identity_delete_message">Entries encrypted only to this identity will no longer be readable on this device.</string>
   <string name="age_identity_empty_guidance">No age identities yet. Generate one here and add its recipient to .age-recipients on your computer, or import an existing identities file.</string>
+  <string name="age_identity_use_fingerprint">Protect with fingerprint</string>
+  <string name="age_identity_fingerprint_message">The identity is encrypted by a key in this phone\'s secure hardware that only unlocks with your fingerprint. Enrolling a new fingerprint makes it unusable; you would then generate a new identity and re-encrypt the store from your computer.</string>
+  <string name="age_identity_fingerprint_unavailable">No fingerprint is enrolled on this device. Optionally protect the identity with a passphrase instead.</string>
+  <string name="age_identity_fingerprint_protected">Protected by fingerprint</string>
+  <string name="age_identity_biometric_protect">Confirm to protect the new identity</string>
+  <string name="age_identity_biometric_unlock">Unlock age identity</string>
+  <string name="age_identity_biometric_invalidated">Your fingerprints changed, so the fingerprint-protected age identity can no longer be unlocked. Generate a new identity and add its recipient to .age-recipients on your computer.</string>
 </resources>

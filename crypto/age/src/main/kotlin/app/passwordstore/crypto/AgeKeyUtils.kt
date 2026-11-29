@@ -33,6 +33,19 @@ public object AgeKeyUtils {
    * Returns `true` if [key] is an age-encrypted identity file which needs a passphrase before the
    * identities inside of it can be used.
    */
+  /**
+   * Prefix of identities that the app stored encrypted with a device-bound key (e.g. one that needs
+   * a fingerprint). Such identities can only be used after the platform unwraps them.
+   */
+  public const val WRAPPED_MAGIC: String = "APS-AGE-WRAPPED-V1\n"
+
+  /** Whether [key] is an identity wrapped by the app, see [WRAPPED_MAGIC]. */
+  public fun isWrapped(key: AgeKey): Boolean {
+    val magic = WRAPPED_MAGIC.encodeToByteArray()
+    return key.contents.size > magic.size &&
+      key.contents.copyOfRange(0, magic.size).contentEquals(magic)
+  }
+
   public fun isPassphraseProtected(key: AgeKey): Boolean {
     val head =
       key.contents.copyOfRange(0, minOf(key.contents.size, 64)).decodeToString().trimStart()

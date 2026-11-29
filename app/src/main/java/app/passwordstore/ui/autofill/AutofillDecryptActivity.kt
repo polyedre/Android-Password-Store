@@ -16,11 +16,14 @@ import androidx.fragment.app.setFragmentResultListener
 import androidx.lifecycle.lifecycleScope
 import app.passwordstore.Application.Companion.screenWasOff
 import app.passwordstore.R
+import app.passwordstore.crypto.AgeKey
 import app.passwordstore.crypto.PGPIdentifier
 import app.passwordstore.data.crypto.PGPPassphraseCache
 import app.passwordstore.data.crypto.StoreBackend
 import app.passwordstore.data.passfile.PasswordEntry
 import app.passwordstore.data.repo.PasswordRepository
+import app.passwordstore.ui.age.AgeUnlockResult
+import app.passwordstore.ui.age.unlockFingerprintAgeIdentities
 import app.passwordstore.ui.crypto.BasePGPActivity
 import app.passwordstore.ui.crypto.PasswordDialog
 import app.passwordstore.util.auth.BiometricAuthenticator
@@ -185,8 +188,19 @@ class AutofillDecryptActivity : BasePGPActivity() {
   }
 
   /** Decrypts a passage (`.age`) entry, asking for the identity passphrase only if needed. */
+  private var unlockedAgeIdentities: List<AgeKey> = emptyList()
+
   private fun decryptAge(file: File, clientState: Bundle, action: AutofillAction) {
     lifecycleScope.launch(dispatcherProvider.main()) {
+      when (val unlock = unlockFingerprintAgeIdentities(repository)) {
+        is AgeUnlockResult.Unlocked -> unlockedAgeIdentities = unlock.identities
+        AgeUnlockResult.Canceled,
+        is AgeUnlockResult.Failed -> {
+          logcat(ERROR) { "Could not unlock age identities: $unlock" }
+          finishWithCredentials(null, clientState, action)
+          return@launch
+        }
+      }
       if (!repository.isAgeIdentityPassphraseProtected()) {
         finishWithCredentials(decryptAgeCredential(file, passphrase = ""), clientState, action)
         return@launch
@@ -212,10 +226,12 @@ class AutofillDecryptActivity : BasePGPActivity() {
           return null
         }
     val decrypted =
-      repository.decryptAge(passphrase, input, ByteArrayOutputStream()).getOrElse { e ->
-        logcat(ERROR) { e.asLog("Decryption failed") }
-        return null
-      }
+      repository
+        .decryptAge(passphrase, input, ByteArrayOutputStream(), unlockedAgeIdentities)
+        .getOrElse { e ->
+          logcat(ERROR) { e.asLog("Decryption failed") }
+          return null
+        }
     return runCatching {
         val entry = passwordEntryFactory.create(decrypted.toByteArray())
         AutofillPreferences.credentialsFromStoreEntry(this, file, entry, directoryStructure)

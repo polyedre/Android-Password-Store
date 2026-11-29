@@ -52,19 +52,40 @@ public class AgeKeyManager(filesDir: String, private val dispatcher: CoroutineDi
         if (!keyDirExists()) throw KeyDirectoryUnavailableException
         if (!AgeKeyUtils.looksLikeIdentityFile(key)) throw InvalidKeyException
         val recipients = AgeKeyUtils.recipientsOf(AgeKeyUtils.parseIdentities(key, passphrase))
-        if (recipients.isEmpty()) throw InvalidKeyException
-        val id = fileIdFor(recipients.first())
-        val keyFile = File(keyDir, "$id.$KEY_EXTENSION")
-        val pubFile = File(keyDir, "$id.$PUB_EXTENSION")
-        if (keyFile.exists()) {
-          if (!replace) throw KeyAlreadyExistsException(recipients.first().value)
-          if (!keyFile.delete()) throw KeyDeletionFailedException
-        }
-        keyFile.writeBytes(key.contents)
-        pubFile.writeText(recipients.joinToString(separator = "\n", postfix = "\n"))
-        key
+        store(key, recipients, replace)
       }
     }
+
+  /**
+   * Adds an identity the app wrapped with a device-bound key (see [AgeKeyUtils.WRAPPED_MAGIC]). Its
+   * [recipients] cannot be derived without unwrapping it, so the caller provides them.
+   */
+  public suspend fun addWrappedKey(
+    key: AgeKey,
+    recipients: List<AgeRecipient>,
+    replace: Boolean = false,
+  ): Result<AgeKey, Throwable> =
+    withContext(dispatcher) {
+      runSuspendCatching {
+        if (!keyDirExists()) throw KeyDirectoryUnavailableException
+        if (!AgeKeyUtils.isWrapped(key)) throw InvalidKeyException
+        store(key, recipients, replace)
+      }
+    }
+
+  private fun store(key: AgeKey, recipients: List<AgeRecipient>, replace: Boolean): AgeKey {
+    if (recipients.isEmpty()) throw InvalidKeyException
+    val id = fileIdFor(recipients.first())
+    val keyFile = File(keyDir, "$id.$KEY_EXTENSION")
+    val pubFile = File(keyDir, "$id.$PUB_EXTENSION")
+    if (keyFile.exists()) {
+      if (!replace) throw KeyAlreadyExistsException(recipients.first().value)
+      if (!keyFile.delete()) throw KeyDeletionFailedException
+    }
+    keyFile.writeBytes(key.contents)
+    pubFile.writeText(recipients.joinToString(separator = "\n", postfix = "\n"))
+    return key
+  }
 
   override suspend fun removeKey(identifier: AgeRecipient): Result<Unit, Throwable> =
     withContext(dispatcher) {
@@ -108,7 +129,7 @@ public class AgeKeyManager(filesDir: String, private val dispatcher: CoroutineDi
     withContext(dispatcher) {
       val stored = entries().firstOrNull { it.key.contents.contentEquals(key.contents) }
       stored?.recipients?.firstOrNull()
-        ?: if (AgeKeyUtils.isPassphraseProtected(key)) null
+        ?: if (AgeKeyUtils.isPassphraseProtected(key) || AgeKeyUtils.isWrapped(key)) null
         else
           runCatching { AgeKeyUtils.parseIdentities(key, "") }
             .map { AgeKeyUtils.recipientsOf(it).firstOrNull() }

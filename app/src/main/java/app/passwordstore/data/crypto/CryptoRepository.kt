@@ -9,7 +9,9 @@ import android.content.SharedPreferences
 import app.passwordstore.crypto.AgeCryptoHandler
 import app.passwordstore.crypto.AgeDecryptOptions
 import app.passwordstore.crypto.AgeEncryptOptions
+import app.passwordstore.crypto.AgeKey
 import app.passwordstore.crypto.AgeKeyManager
+import app.passwordstore.crypto.AgeKeyUtils
 import app.passwordstore.crypto.AgeRecipient
 import app.passwordstore.crypto.PGPDecryptOptions
 import app.passwordstore.crypto.PGPEncryptOptions
@@ -90,14 +92,30 @@ constructor(
         .mapBoth(success = { ageCryptoHandler.isPassphraseProtected(it) }, failure = { false })
     }
 
-  /** Decrypts a passage `.age` entry with every stored age identity. */
+  /** Identities that must be unlocked with a fingerprint before [decryptAge] can use them. */
+  suspend fun getWrappedAgeIdentities(): List<AgeKey> =
+    withContext(dispatcherProvider.io()) {
+      ageKeyManager
+        .getAllKeys()
+        .mapBoth(
+          success = { keys -> keys.filter(AgeKeyUtils::isWrapped) },
+          failure = { emptyList() },
+        )
+    }
+
+  /**
+   * Decrypts a passage `.age` entry with every stored age identity. Fingerprint-protected ones are
+   * skipped unless the caller already unwrapped them into [unlockedIdentities].
+   */
   suspend fun decryptAge(
     passphrase: String,
     message: ByteArrayInputStream,
     out: ByteArrayOutputStream,
+    unlockedIdentities: List<AgeKey> = emptyList(),
   ) =
     withContext(dispatcherProvider.io()) {
-      ageKeyManager.getAllKeys().andThen { keys ->
+      ageKeyManager.getAllKeys().andThen { stored ->
+        val keys = stored.filterNot(AgeKeyUtils::isWrapped) + unlockedIdentities
         ageCryptoHandler.decrypt(keys, passphrase, message, out, AgeDecryptOptions()).map { out }
       }
     }

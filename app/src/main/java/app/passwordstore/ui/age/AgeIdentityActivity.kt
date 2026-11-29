@@ -9,7 +9,6 @@ import android.content.ClipData
 import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.activity.viewModels
@@ -32,6 +31,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,17 +46,26 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.lifecycleScope
 import app.passwordstore.R
+import app.passwordstore.crypto.AgeKeyUtils
 import app.passwordstore.crypto.AgeRecipient
 import app.passwordstore.ui.APSAppBar
 import app.passwordstore.ui.compose.theme.APSTheme
 import app.passwordstore.ui.compose.theme.SpacingLarge
 import app.passwordstore.ui.compose.theme.SpacingMedium
+import app.passwordstore.util.auth.AgeIdentityKeystore
+import app.passwordstore.util.auth.BiometricUnlockException
 import app.passwordstore.util.extensions.clipboard
 import app.passwordstore.util.viewmodel.AgeIdentityEvent
 import app.passwordstore.util.viewmodel.AgeIdentityItem
 import app.passwordstore.util.viewmodel.AgeIdentityViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import java.security.GeneralSecurityException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Manages the age identities used to decrypt passage entries.
@@ -67,7 +76,7 @@ import dagger.hilt.android.AndroidEntryPoint
  * (e.g. `~/.passage/identities`) is supported too.
  */
 @AndroidEntryPoint
-class AgeIdentityActivity : ComponentActivity() {
+class AgeIdentityActivity : FragmentActivity() {
 
   private val viewModel: AgeIdentityViewModel by viewModels()
 
@@ -129,14 +138,12 @@ class AgeIdentityActivity : ComponentActivity() {
           )
         }
         if (showGenerate) {
-          PassphraseDialog(
-            title = stringResource(R.string.age_identity_generate),
-            message = stringResource(R.string.age_identity_generate_message),
-            confirmPassphrase = true,
+          GenerateDialog(
+            fingerprintAvailable = AgeIdentityKeystore.isAvailable(this),
             onDismiss = { showGenerate = false },
-            onConfirm = { passphrase ->
+            onGenerate = { useFingerprint, passphrase ->
               showGenerate = false
-              viewModel.generate(passphrase)
+              if (useFingerprint) generateFingerprintProtected() else viewModel.generate(passphrase)
             },
           )
         }
@@ -216,6 +223,32 @@ class AgeIdentityActivity : ComponentActivity() {
     }
   }
 
+  /**
+   * Generates an identity and wraps it with the fingerprint-bound Keystore key. The plaintext
+   * identity only exists in memory until it is wrapped.
+   */
+  private fun generateFingerprintProtected() {
+    lifecycleScope.launch {
+      try {
+        val (identity, recipient) =
+          withContext(Dispatchers.Default) { AgeKeyUtils.generate(passphrase = null) }
+        val cipher =
+          AgeIdentityKeystore.authorize(
+            this@AgeIdentityActivity,
+            AgeIdentityKeystore.encryptCipher(),
+            R.string.age_identity_biometric_protect,
+          )
+        val wrapped = AgeIdentityKeystore.wrap(cipher, identity)
+        identity.contents.fill(0)
+        viewModel.addFingerprintProtected(wrapped, recipient)
+      } catch (e: BiometricUnlockException) {
+        if (!e.isCanceled) viewModel.reportFailure(e.message.orEmpty())
+      } catch (e: GeneralSecurityException) {
+        viewModel.reportFailure(e.message ?: e.javaClass.simpleName)
+      }
+    }
+  }
+
   private fun copyRecipient(recipient: AgeRecipient) {
     clipboard?.setPrimaryClip(ClipData.newPlainText("age recipient", recipient.value))
   }
@@ -268,8 +301,11 @@ private fun IdentityCard(
       SelectionContainer { Text(item.recipient.value, fontFamily = FontFamily.Monospace) }
       Text(
         stringResource(
-          if (item.isPassphraseProtected) R.string.age_identity_protected
-          else R.string.age_identity_unprotected
+          when {
+            item.isFingerprintProtected -> R.string.age_identity_fingerprint_protected
+            item.isPassphraseProtected -> R.string.age_identity_protected
+            else -> R.string.age_identity_unprotected
+          }
         ),
         style = MaterialTheme.typography.bodySmall,
       )
@@ -365,6 +401,72 @@ private fun MessageDialog(message: String, onDismiss: () -> Unit) {
     text = { Text(message) },
     confirmButton = {
       TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.ok)) }
+    },
+  )
+}
+
+@Composable
+private fun GenerateDialog(
+  fingerprintAvailable: Boolean,
+  onDismiss: () -> Unit,
+  onGenerate: (useFingerprint: Boolean, passphrase: String) -> Unit,
+) {
+  var useFingerprint by remember { mutableStateOf(fingerprintAvailable) }
+  var passphrase by remember { mutableStateOf("") }
+  var confirmation by remember { mutableStateOf("") }
+  val mismatch = !useFingerprint && passphrase != confirmation
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(R.string.age_identity_generate)) },
+    text = {
+      Column(verticalArrangement = Arrangement.spacedBy(SpacingMedium)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          Text(
+            stringResource(R.string.age_identity_use_fingerprint),
+            modifier = Modifier.weight(1f),
+          )
+          Switch(
+            checked = useFingerprint,
+            onCheckedChange = { useFingerprint = it },
+            enabled = fingerprintAvailable,
+          )
+        }
+        Text(
+          stringResource(
+            when {
+              useFingerprint -> R.string.age_identity_fingerprint_message
+              fingerprintAvailable -> R.string.age_identity_generate_message
+              else -> R.string.age_identity_fingerprint_unavailable
+            }
+          ),
+          style = MaterialTheme.typography.bodySmall,
+        )
+        if (!useFingerprint) {
+          OutlinedTextField(
+            value = passphrase,
+            onValueChange = { passphrase = it },
+            label = { Text(stringResource(R.string.age_identity_passphrase_hint)) },
+            visualTransformation = PasswordVisualTransformation(),
+            singleLine = true,
+          )
+          OutlinedTextField(
+            value = confirmation,
+            onValueChange = { confirmation = it },
+            label = { Text(stringResource(R.string.age_identity_passphrase_confirm_hint)) },
+            visualTransformation = PasswordVisualTransformation(),
+            singleLine = true,
+            isError = mismatch,
+          )
+        }
+      }
+    },
+    confirmButton = {
+      TextButton(onClick = { onGenerate(useFingerprint, passphrase) }, enabled = !mismatch) {
+        Text(stringResource(R.string.ssh_keygen_generate))
+      }
+    },
+    dismissButton = {
+      TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
     },
   )
 }

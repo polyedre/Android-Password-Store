@@ -14,6 +14,7 @@ import androidx.fragment.app.setFragmentResultListener
 import androidx.lifecycle.lifecycleScope
 import app.passwordstore.Application.Companion.screenWasOff
 import app.passwordstore.R
+import app.passwordstore.crypto.AgeKey
 import app.passwordstore.crypto.PGPIdentifier
 import app.passwordstore.crypto.errors.IncorrectPassphraseException
 import app.passwordstore.crypto.errors.NonStandardAEAD
@@ -23,6 +24,8 @@ import app.passwordstore.data.passfile.PasswordEntry
 import app.passwordstore.data.password.FieldItem
 import app.passwordstore.databinding.DecryptLayoutBinding
 import app.passwordstore.ui.adapters.FieldItemAdapter
+import app.passwordstore.ui.age.AgeUnlockResult
+import app.passwordstore.ui.age.unlockFingerprintAgeIdentities
 import app.passwordstore.ui.dialogs.BasicBottomSheet
 import app.passwordstore.util.auth.BiometricAuthenticator
 import app.passwordstore.util.auth.BiometricAuthenticator.Result as BiometricResult
@@ -289,9 +292,26 @@ class DecryptActivity : BasePGPActivity() {
     startAutoDismissTimer()
   }
 
+  /** Age identities unwrapped with the fingerprint, kept in memory for this screen only. */
+  private var unlockedAgeIdentities: List<AgeKey>? = null
+
   /** Decrypts a passage (`.age`) entry, asking for the identity passphrase only if needed. */
   private fun decryptAge(isError: Boolean) {
     lifecycleScope.launch(dispatcherProvider.main()) {
+      // Fingerprint-protected identities are unlocked once, then reused for passphrase retries.
+      if (unlockedAgeIdentities == null) {
+        when (val unlock = unlockFingerprintAgeIdentities(repository)) {
+          is AgeUnlockResult.Unlocked -> unlockedAgeIdentities = unlock.identities
+          AgeUnlockResult.Canceled -> {
+            finish()
+            return@launch
+          }
+          is AgeUnlockResult.Failed -> {
+            showAgeError(unlock.message)
+            return@launch
+          }
+        }
+      }
       if (!repository.isAgeIdentityPassphraseProtected()) {
         decryptAgeWithPassphrase(passphrase = "", isProtected = false)
         return@launch
@@ -318,7 +338,13 @@ class DecryptActivity : BasePGPActivity() {
 
   private suspend fun decryptAgeWithPassphrase(passphrase: String, isProtected: Boolean) {
     val message = withContext(dispatcherProvider.io()) { File(fullPath).readBytes().inputStream() }
-    val result = repository.decryptAge(passphrase, message, ByteArrayOutputStream())
+    val result =
+      repository.decryptAge(
+        passphrase,
+        message,
+        ByteArrayOutputStream(),
+        unlockedAgeIdentities.orEmpty(),
+      )
     val error = result.getError()
     when {
       error == null -> showEntry(result.get()!!.toByteArray())
@@ -327,14 +353,18 @@ class DecryptActivity : BasePGPActivity() {
       isProtected && error is IncorrectPassphraseException -> decryptAge(isError = true)
       else -> {
         logcat(ERROR) { error.stackTraceToString() }
-        MaterialAlertDialogBuilder(this)
-          .setTitle(R.string.age_decryption_failed_title)
-          .setMessage(getString(R.string.age_decryption_failed_message, error.message))
-          .setPositiveButton(android.R.string.ok) { _, _ -> finish() }
-          .setOnCancelListener { finish() }
-          .show()
+        showAgeError(error.message)
       }
     }
+  }
+
+  private fun showAgeError(message: String?) {
+    MaterialAlertDialogBuilder(this)
+      .setTitle(R.string.age_decryption_failed_title)
+      .setMessage(getString(R.string.age_decryption_failed_message, message))
+      .setPositiveButton(android.R.string.ok) { _, _ -> finish() }
+      .setOnCancelListener { finish() }
+      .show()
   }
 
   private suspend fun createPasswordUI(entry: PasswordEntry) =

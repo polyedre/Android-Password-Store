@@ -6,12 +6,14 @@
 package app.passwordstore.crypto
 
 import app.passwordstore.crypto.errors.IncorrectPassphraseException
+import app.passwordstore.crypto.errors.InvalidKeyException
 import app.passwordstore.crypto.errors.KeyAlreadyExistsException
 import com.github.michaelbull.result.getError
 import com.github.michaelbull.result.unwrap
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -53,6 +55,21 @@ class AgeKeyManagerTest {
       // The recipient is known later without the passphrase, thanks to the sidecar.
       assertEquals(recipient, keyManager.getKeyId(protectedIdentity))
       assertEquals(listOf(recipient), keyManager.getAllRecipients().unwrap())
+    }
+
+  @Test
+  fun wrappedIdentityIsStoredWithGivenRecipients() =
+    runTest(dispatcher) {
+      val wrapped = AgeKey((AgeKeyUtils.WRAPPED_MAGIC + "opaque-ciphertext").encodeToByteArray())
+      assertTrue(AgeKeyUtils.isWrapped(wrapped))
+      assertFalse(AgeKeyUtils.isWrapped(identity))
+      assertIs<InvalidKeyException>(
+        keyManager.addWrappedKey(identity, listOf(recipient)).getError()
+      )
+      keyManager.addWrappedKey(wrapped, listOf(recipient)).unwrap()
+      assertEquals(recipient, keyManager.getKeyId(wrapped))
+      assertEquals(listOf(recipient), keyManager.getAllRecipients().unwrap())
+      assertContentEquals(wrapped.contents, keyManager.getKeyById(recipient).unwrap().contents)
     }
 
   @Test

@@ -29,7 +29,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** A stored age identity, as shown in the identity manager. */
-data class AgeIdentityItem(val recipient: AgeRecipient, val isPassphraseProtected: Boolean)
+data class AgeIdentityItem(
+  val recipient: AgeRecipient,
+  val isPassphraseProtected: Boolean,
+  val isFingerprintProtected: Boolean = false,
+)
 
 /** Outcome of an add operation, rendered as a dialog by the screen. */
 sealed interface AgeIdentityEvent {
@@ -76,7 +80,11 @@ constructor(
         keys
           .mapNotNull { key ->
             keyManager.getKeyId(key)?.let {
-              AgeIdentityItem(it, AgeKeyUtils.isPassphraseProtected(key))
+              AgeIdentityItem(
+                it,
+                isPassphraseProtected = AgeKeyUtils.isPassphraseProtected(key),
+                isFingerprintProtected = AgeKeyUtils.isWrapped(key),
+              )
             }
           }
           .toPersistentList()
@@ -94,6 +102,28 @@ constructor(
         withContext(dispatcherProvider.io()) { AgeKeyUtils.generate(passphrase.ifBlank { null }) }
       add(key, passphrase, replace = false, generated = true, recipient = recipient)
     }
+  }
+
+  /**
+   * Stores a freshly generated identity that the activity already wrapped with the
+   * fingerprint-bound key, see [app.passwordstore.util.auth.AgeIdentityKeystore].
+   */
+  fun addFingerprintProtected(wrapped: AgeKey, recipient: AgeRecipient) {
+    viewModelScope.launch {
+      val error = keyManager.addWrappedKey(wrapped, listOf(recipient)).getError()
+      event =
+        if (error == null) {
+          addedIdentity = true
+          AgeIdentityEvent.Added(recipient, generated = true)
+        } else {
+          AgeIdentityEvent.Failed(error.message ?: error.javaClass.simpleName)
+        }
+      refresh()
+    }
+  }
+
+  fun reportFailure(message: String) {
+    event = AgeIdentityEvent.Failed(message)
   }
 
   /** Imports the identity file [bytes], e.g. a copy of `~/.passage/identities`. */
