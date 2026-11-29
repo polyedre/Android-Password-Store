@@ -1,49 +1,60 @@
+# Password Store (passage)
+
+An unofficial fork of [Android Password Store](https://github.com/android-password-store/Android-Password-Store)
+that adds support for [passage](https://github.com/FiloSottile/passage), the
+[age](https://age-encryption.org)-based fork of `pass`.
+
 > [!NOTE]
 >
-> **This is a modified fork** (changes made in November 2026) that adds support for
-> [passage](https://github.com/FiloSottile/passage) stores (age-encrypted `.age` entries,
-> `.age-recipients`) alongside regular `pass` stores. It installs as a separate app
-> (`app.passwordstore.passage`, "Password Store (passage)") so it can coexist with the official
-> app. It is not affiliated with or supported by the upstream project. Distributed under the same
-> GPL-3.0-only license.
+> This is a modified fork (changes made in November 2026). It is not affiliated with or supported
+> by the upstream project, which is
+> [no longer actively developed](https://github.com/android-password-store/Android-Password-Store/discussions/3260).
+> It is distributed under the same GPL-3.0-only license.
 
-> [!WARNING]
->
-> Android Password Store is no longer actively developed. You can find the announcement [here](https://github.com/android-password-store/Android-Password-Store/discussions/3260).
+## What this fork adds
 
-# Password Store
+- **passage stores**: reads and writes age-encrypted `.age` entries, encrypting to the recipients
+  listed in the nearest `.age-recipients` file, like `passage` does. Regular `pass` stores (`.gpg`,
+  `.gpg-id`) keep working, and one repository may mix both.
+- **On-device age identity**: generate an age identity on the phone (Settings → "age identities (passage)")
+  and add its `age1…` recipient to `.age-recipients` on a computer, then re-encrypt the store
+  there (`passage reencrypt`). No OpenKeychain needed.
+- **Fingerprint protection**: instead of a passphrase, the identity can be encrypted with a key
+  kept in the Android Keystore (StrongBox when available) that unlocks only after a strong
+  biometric check. Enrolling a new fingerprint invalidates it, and the identity must be generated
+  again.
+- **YubiKey recipients**: entries can be saved for `age1yubikey1…` recipients created with
+  [age-plugin-yubikey](https://github.com/str4d/age-plugin-yubikey), for example a hardware backup
+  key. Decrypting with a YubiKey on the phone is not supported.
+- **Side-by-side install**: the app id is `app.passwordstore.passage` and the label is
+  "Password Store (passage)", so it installs next to the official app.
 
-[![GitHub workflow](https://github.com/android-password-store/Android-Password-Store/workflows/Deploy%20snapshot%20builds/badge.svg)](https://github.com/android-password-store/Android-Password-Store/actions)
-![Backers on Open Collective](https://opencollective.com/Android-Password-Store/backers/badge.svg) ![Sponsors on Open Collective](https://opencollective.com/Android-Password-Store/sponsors/badge.svg)
+## Setting up a passage store
 
-## Download
+1. On a computer, create the store with passage and push it to a git remote.
+2. In the app, clone the repository (an SSH key generated in the app works well as a read-write
+   deploy key).
+3. Generate an age identity in the app, optionally fingerprint-protected, and share its recipient.
+4. On the computer, append the recipient to `.age-recipients`, run `passage reencrypt`, commit and
+   push, then sync the app.
 
-See https://docs.passwordstore.app/docs/users/release-channels/
+Sync the app before saving an entry: an entry saved from an outdated copy of the store is
+encrypted to the old recipient list.
 
-## Documentation
+## Building
 
-We're in the process of rewriting our documentation from scratch, and the work-in-progress state can be seen [here](https://docs.passwordstore.app). See the [wiki](https://github.com/android-password-store/Android-Password-Store/wiki/) for the old documentation.
+There are no prebuilt releases. Build a debug APK with:
 
-## Contributing
+```sh
+./gradlew :app:assembleFreeDebug
+```
 
-Want to contribute? See if you can [find an issue](https://github.com/android-password-store/Android-Password-Store/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc) you are interested in, then send a PR. Consult the [contribution](CONTRIBUTING.md) docs 
+The APK lands in `app/build/outputs/apk/free/debug/`. Keep the same debug keystore
+(`~/.android/debug.keystore`) between builds, or Android will refuse to update the installed app.
 
-Interested in helping to translate Password Store? Contribute [here](https://crowdin.com/project/android-password-store)!
+## Upstream
 
-Wanna test development builds to find bugs and offer feedback? Read the [release channels](https://docs.passwordstore.app/docs/Users/release-channels) documentation to get access!
-
-## Community
-
-Ways to get in touch:
-
-* [Github issues](https://github.com/android-password-store/Android-Password-Store/issues): Use it if you have a bug report, or you want to submit a feature request.
-* [GitHub Discussions](https://github.com/android-password-store/Android-Password-Store/discussions): Use it if you do not understand something, or want to discuss a feature request in more detail with all community members before pitching it to maintainers.
-
-## Donations
-
-The project accepts financial contributions through the following platforms
-
-- [GitHub Sponsors](https://github.com/sponsors/android-password-store)
-- [OpenCollective](https://opencollective.com/android-password-store)
+Documentation for everything else lives at [docs.passwordstore.app](https://docs.passwordstore.app).
+Please do not report issues with this fork upstream.
 
 <sub>Google Play and the Google Play logo are trademarks of Google LLC.</sub>
