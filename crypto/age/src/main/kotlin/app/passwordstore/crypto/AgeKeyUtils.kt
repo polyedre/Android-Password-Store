@@ -102,9 +102,10 @@ public object AgeKeyUtils {
     lines.map(String::trim).filter { it.isNotEmpty() && !it.startsWith("#") }.map(::AgeRecipient)
 
   /**
-   * Converts [recipients] into kage [Recipient]s. Unsupported recipient types (such as age plugin
-   * recipients like `age1yubikey1...`) are rejected rather than skipped. Silently dropping one
-   * would produce a file that recipient cannot decrypt.
+   * Converts [recipients] into kage [Recipient]s. Besides native age and SSH recipients, YubiKey
+   * recipients (`age1yubikey1...`) are supported for encryption. Other age plugin recipients are
+   * rejected rather than skipped: silently dropping one would produce a file that recipient cannot
+   * decrypt.
    *
    * @throws InvalidRecipientException for any recipient that cannot be used.
    */
@@ -112,15 +113,33 @@ public object AgeKeyUtils {
     recipients.map { recipient ->
       val line = recipient.value.trim()
       try {
-        if (line.startsWith("ssh-")) {
-          SshKey.parseRecipient(line)
-        } else {
-          Age.parseRecipients(line.reader().buffered()).single()
+        when {
+          line.startsWith("ssh-") -> SshKey.parseRecipient(line)
+          AgeYubikeyRecipient.matches(line) -> AgeYubikeyRecipient.parse(line)
+          else -> parseNativeRecipient(line)
         }
       } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
         throw InvalidRecipientException(line, e)
       }
     }
+
+  private fun parseNativeRecipient(line: String): Recipient =
+    try {
+      Age.parseRecipients(line.reader().buffered()).single()
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+      // Not something kage understands natively. If it is an age plugin recipient, say so.
+      val plugin = pluginName(line) ?: throw e
+      throw UnsupportedOperationException(
+        "Recipients of the age plugin '$plugin' are not supported, only age1yubikey is",
+        e,
+      )
+    }
+
+  /** Returns the plugin name of an `age1<name>1...` plugin recipient, or null. */
+  private fun pluginName(line: String): String? =
+    PLUGIN_RECIPIENT.matchEntire(line.lowercase())?.groupValues?.get(1)
+
+  private val PLUGIN_RECIPIENT = Regex("age1([a-z0-9._+-]+)1[qpzry9x8gf2tvdw0s3jn54khce6mua7l]+")
 
   /**
    * Generates a new X25519 identity file in the same format as `age-keygen`. If [passphrase] is

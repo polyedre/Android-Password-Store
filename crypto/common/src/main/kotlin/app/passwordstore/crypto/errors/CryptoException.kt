@@ -58,4 +58,7 @@ public class UnknownError(cause: Throwable, message: String? = null) :
   CryptoHandlerException(message, cause)
 
 public class InvalidRecipientException(recipient: String, cause: Throwable? = null) :
-  CryptoHandlerException("Unsupported or invalid recipient: $recipient", cause)
+  CryptoHandlerException(
+    "Unsupported or invalid recipient: $recipient" + cause?.message?.let { " ($it)" }.orEmpty(),
+    cause,
+  )
