@@ -7,6 +7,13 @@ plugins { `kotlin-dsl` }
 
 kotlin.jvmToolchain(17)
 
+// Gradle's embedded Kotlin cannot read the metadata of the Kotlin 2.4 Gradle plugin, which is
+// needed because kage (the age implementation) is compiled with Kotlin 2.4. This only affects
+// compiling the build logic itself; project code is compiled by KGP's own Kotlin 2.4 compiler.
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+  compilerOptions.freeCompilerArgs.add("-Xskip-metadata-version-check")
+}
+
 gradlePlugin {
   plugins {
     register("android-application") {

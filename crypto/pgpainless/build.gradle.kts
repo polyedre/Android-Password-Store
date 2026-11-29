@@ -11,6 +11,9 @@ dependencies {
   implementation(libs.kotlinx.coroutines.core)
   implementation(libs.thirdparty.kotlinResult)
   implementation(libs.thirdparty.kotlinResult.coroutines)
+  // Keep PGPainless' BouncyCastle in lockstep with the version used by crypto:age (kage).
+  implementation(libs.thirdparty.bouncycastle.bcpg)
+  implementation(libs.thirdparty.bouncycastle.bcprov)
   implementation(libs.thirdparty.pgpainless)
   testImplementation(libs.bundles.testDependencies)
   testImplementation(libs.kotlinx.coroutines.test)

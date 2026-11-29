@@ -1,12 +1,12 @@
 [versions]
 agp = "8.7.0"
 androidxActivity = "1.9.2"
-bouncycastle = "1.78.1"
+bouncycastle = "1.86"
 coroutines = "1.9.0"
 flowbinding = "1.2.0"
-hilt = "2.52"
-kotlin = "2.0.21"
-kotlinResult = "2.0.0"
+hilt = "2.57.2"
+kotlin = "2.4.20"
+kotlinResult = "2.3.1"
 lifecycle = "2.8.6"
 moshi = "1.15.1"
 
@@ -58,6 +58,7 @@ compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 dagger-hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 dagger-hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
 dagger-hilt-core = { module = "com.google.dagger:hilt-core", version.ref = "hilt" }
+kotlin-metadataJvm = { module = "org.jetbrains.kotlin:kotlin-metadata-jvm", version.ref = "kotlin" }
 kotlin-bom = { module = "org.jetbrains.kotlin:kotlin-bom", version.ref = "kotlin" }
 kotlinx-collections-immutable = "org.jetbrains.kotlinx:kotlinx-collections-immutable:0.3.8"
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
@@ -69,6 +70,8 @@ testing-robolectric = "org.robolectric:robolectric:4.13"
 testing-sharedPrefsMock = "com.github.android-password-store:shared-preferences-fake:2.0.0"
 testing-testparameterinjector = "com.google.testparameterinjector:test-parameter-injector:1.18"
 testing-turbine = "app.cash.turbine:turbine:1.1.0"
+thirdparty-bouncycastle-bcpg = { module = "org.bouncycastle:bcpg-jdk18on", version.ref = "bouncycastle" }
+thirdparty-bouncycastle-bcpkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bouncycastle" }
 thirdparty-bouncycastle-bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
 thirdparty-bouncycastle-bcutil = { module = "org.bouncycastle:bcutil-jdk18on", version.ref = "bouncycastle" }
 # We're fine with the current version.
@@ -81,6 +84,7 @@ thirdparty-flowbinding-android = { module = "io.github.reactivecircus.flowbindin
 # JGit upgrades also raise its minimum Java runtime requirements that we cannot satisfy on Android
 # noinspection GradleDependency
 thirdparty-jgit = "org.eclipse.jgit:org.eclipse.jgit:4.5.7.201904151645-r"
+thirdparty-kage = "com.github.android-password-store:kage:0.8.0"
 thirdparty-kotlinResult = { module = "com.michael-bull.kotlin-result:kotlin-result", version.ref = "kotlinResult" }
 thirdparty-kotlinResult-coroutines = { module = "com.michael-bull.kotlin-result:kotlin-result-coroutines", version.ref = "kotlinResult" }
 thirdparty-leakcanary-plumber = "com.squareup.leakcanary:plumber-android-startup:2.14"
