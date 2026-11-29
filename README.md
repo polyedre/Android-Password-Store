@@ -1,3 +1,12 @@
+> [!NOTE]
+>
+> **This is a modified fork** (changes made in November 2026) that adds support for
+> [passage](https://github.com/FiloSottile/passage) stores (age-encrypted `.age` entries,
+> `.age-recipients`) alongside regular `pass` stores. It installs as a separate app
+> (`app.passwordstore.passage`, "Password Store (passage)") so it can coexist with the official
+> app. It is not affiliated with or supported by the upstream project. Distributed under the same
+> GPL-3.0-only license.
+
 > [!WARNING]
 >
 > Android Password Store is no longer actively developed. You can find the announcement [here](https://github.com/android-password-store/Android-Password-Store/discussions/3260).

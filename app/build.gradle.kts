@@ -20,7 +20,8 @@ android {
   namespace = "app.passwordstore"
 
   defaultConfig {
-    applicationId = "app.passwordstore"
+    // Distinct from upstream so this fork installs next to the official app.
+    applicationId = "app.passwordstore.passage"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
