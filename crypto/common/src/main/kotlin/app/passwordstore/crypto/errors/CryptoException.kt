@@ -56,3 +56,6 @@ public data object NoKeysProvidedException : CryptoHandlerException(null, null)
 /** An unexpected error that cannot be mapped to a known type. */
 public class UnknownError(cause: Throwable, message: String? = null) :
   CryptoHandlerException(message, cause)
+
+public class InvalidRecipientException(recipient: String, cause: Throwable? = null) :
+  CryptoHandlerException("Unsupported or invalid recipient: $recipient", cause)
