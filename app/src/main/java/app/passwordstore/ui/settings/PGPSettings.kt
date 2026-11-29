@@ -10,6 +10,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import app.passwordstore.R
 import app.passwordstore.data.crypto.PGPPassphraseCache
+import app.passwordstore.ui.age.AgeIdentityActivity
 import app.passwordstore.ui.pgp.PGPKeyListActivity
 import app.passwordstore.util.auth.BiometricAuthenticator
 import app.passwordstore.util.extensions.launchActivity
@@ -34,6 +35,15 @@ class PGPSettings(
         persistent = false
         onClick {
           activity.launchActivity(PGPKeyListActivity::class.java)
+          false
+        }
+      }
+      pref("_age_identities") {
+        titleRes = R.string.pref_age_identities_title
+        summaryRes = R.string.pref_age_identities_summary
+        persistent = false
+        onClick {
+          activity.launchActivity(AgeIdentityActivity::class.java)
           false
         }
       }

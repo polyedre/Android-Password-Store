@@ -24,6 +24,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import app.passwordstore.R
+import app.passwordstore.data.crypto.StoreBackend
 import app.passwordstore.data.passfile.PasswordEntry
 import app.passwordstore.databinding.PasswordCreationActivityBinding
 import app.passwordstore.ui.dialogs.DicewarePasswordGeneratorDialogFragment
@@ -40,6 +41,7 @@ import app.passwordstore.util.extensions.unsafeLazy
 import app.passwordstore.util.extensions.viewBinding
 import app.passwordstore.util.settings.DirectoryStructure
 import app.passwordstore.util.settings.PreferenceKeys
+import com.github.michaelbull.result.getError
 import com.github.michaelbull.result.onFailure
 import com.github.michaelbull.result.onSuccess
 import com.github.michaelbull.result.runCatching
@@ -53,6 +55,7 @@ import com.google.zxing.integration.android.IntentIntegrator.QR_CODE
 import com.google.zxing.qrcode.QRCodeReader
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.IOException
 import java.nio.file.Paths
 import javax.inject.Inject
@@ -274,11 +277,11 @@ class PasswordCreationActivity : BasePGPActivity() {
       }
       R.id.save_password -> {
         copy = false
-        requireKeysExist { encrypt() }
+        encryptWithBackendKeys()
       }
       R.id.save_and_copy_password -> {
         copy = true
-        requireKeysExist { encrypt() }
+        encryptWithBackendKeys()
       }
       else -> return super.onOptionsItemSelected(item)
     }
@@ -316,6 +319,40 @@ class PasswordCreationActivity : BasePGPActivity() {
       otpImportButton.isVisible = !entry.hasTotp()
     }
 
+  /** The directory, relative to the repository, the entry is saved into. */
+  private val targetDirectory: String
+    get() = binding.directory.text.toString().trim()
+
+  /**
+   * The existing file for the entry being edited, in either format. Its format is kept when saving,
+   * so editing a passage entry does not silently turn it into a pass entry or vice versa.
+   */
+  private fun existingEntryFile(): File? {
+    if (!editing) return null
+    val category = oldCategory?.trim('/') ?: ""
+    return StoreBackend.entries
+      .map { backend ->
+        Paths.get(repoPath, category, "$suggestedName.${backend.extension}").toFile()
+      }
+      .firstOrNull { it.isFile }
+  }
+
+  private fun backendForEntry(): StoreBackend =
+    existingEntryFile()?.let(StoreBackend::forFile) ?: backendForDirectory(targetDirectory)
+
+  /**
+   * passage only needs our own identity when there is no `.age-recipients` file to encrypt to; pass
+   * always needs the PGP keys listed in `.gpg-id`.
+   */
+  private fun encryptWithBackendKeys() {
+    val backend = backendForEntry()
+    if (backend == StoreBackend.AGE && getAgeRecipients(targetDirectory).isNotEmpty()) {
+      encrypt()
+    } else {
+      requireKeysExist(backend) { encrypt() }
+    }
+  }
+
   /** Encrypts the password and the extra content */
   private fun encrypt() {
     with(binding) {
@@ -346,8 +383,18 @@ class PasswordCreationActivity : BasePGPActivity() {
         copyPasswordToClipboard(editPass)
       }
 
-      // pass enters the key ID into `.gpg-id`.
-      val gpgIdentifiers = getPGPIdentifiers(directory.text.toString()) ?: return@with
+      val backend = backendForEntry()
+      val oldEntryFile = existingEntryFile()
+      // pass enters the key ID into `.gpg-id`, passage reads `.age-recipients`.
+      val gpgIdentifiers =
+        if (backend == StoreBackend.PGP) {
+          getPGPIdentifiers(directory.text.toString()) ?: return@with
+        } else {
+          emptyList()
+        }
+      val ageRecipients =
+        if (backend == StoreBackend.AGE) getAgeRecipients(targetDirectory) else emptyList()
+      val extension = backend.extension
       val content = "$editPass$editUsername\n$editExtra"
       val path =
         when {
@@ -369,9 +416,9 @@ class PasswordCreationActivity : BasePGPActivity() {
               return
             }
 
-            "${passwordDirectory.pathString}/$editName.gpg"
+            "${passwordDirectory.pathString}/$editName.$extension"
           }
-          else -> "$fullPath/$editName.gpg"
+          else -> "$fullPath/$editName.$extension"
         }
 
       lifecycleScope.launch(dispatcherProvider.main()) {
@@ -379,7 +426,15 @@ class PasswordCreationActivity : BasePGPActivity() {
             val result =
               withContext(dispatcherProvider.io()) {
                 val outputStream = ByteArrayOutputStream()
-                repository.encrypt(gpgIdentifiers, content.byteInputStream(), outputStream)
+                val encrypted =
+                  when (backend) {
+                    StoreBackend.PGP ->
+                      repository.encrypt(gpgIdentifiers, content.byteInputStream(), outputStream)
+                    StoreBackend.AGE ->
+                      repository.encryptAge(ageRecipients, content.byteInputStream(), outputStream)
+                  }
+                // Never write an empty or partial file over an entry.
+                encrypted.getError()?.let { throw it }
                 outputStream
               }
             val passwordFile = Paths.get(path)
@@ -404,7 +459,9 @@ class PasswordCreationActivity : BasePGPActivity() {
 
             // associate the new password name with the last name's timestamp in history
             val preference = getSharedPreferences("recent_password_history", Context.MODE_PRIVATE)
-            val oldFilePathHash = "$repoPath/${oldCategory?.trim('/')}/$suggestedName.gpg".base64()
+            val oldExtension = oldEntryFile?.extension ?: extension
+            val oldFilePathHash =
+              "$repoPath/${oldCategory?.trim('/')}/$suggestedName.$oldExtension".base64()
             val timestamp = preference.getString(oldFilePathHash)
             if (timestamp != null) {
               preference.edit {
@@ -432,7 +489,9 @@ class PasswordCreationActivity : BasePGPActivity() {
                 directoryInputLayout.isEnabled &&
                 oldName != editName
             ) {
-              val oldPath = Paths.get(repoPath, oldCategory?.trim('/') ?: "", "$oldName.gpg")
+              val oldPath =
+                oldEntryFile?.toPath()
+                  ?: Paths.get(repoPath, oldCategory?.trim('/') ?: "", "$oldName.$extension")
               if (!oldPath.isSameFileAs(passwordFile) && !oldPath.deleteIfExists()) {
                 setResult(RESULT_CANCELED)
                 MaterialAlertDialogBuilder(this@PasswordCreationActivity)
@@ -471,6 +530,11 @@ class PasswordCreationActivity : BasePGPActivity() {
                 .show()
             } else {
               logcat(ERROR) { e.asLog() }
+              MaterialAlertDialogBuilder(this@PasswordCreationActivity)
+                .setTitle(getString(R.string.password_creation_encryption_fail_title))
+                .setMessage(e.message ?: e.javaClass.simpleName)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
             }
           }
       }

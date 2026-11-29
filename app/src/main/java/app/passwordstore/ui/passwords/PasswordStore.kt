@@ -23,6 +23,7 @@ import androidx.fragment.app.commit
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import app.passwordstore.R
+import app.passwordstore.data.crypto.StoreBackend
 import app.passwordstore.data.password.PasswordItem
 import app.passwordstore.data.repo.PasswordRepository
 import app.passwordstore.ui.crypto.BasePGPActivity
@@ -602,7 +603,7 @@ class PasswordStore : BaseGitActivity() {
     val path =
       item.file.absolutePath
         .replace(PasswordRepository.getRepositoryDirectory().toString() + "/", "")
-        .replace(".gpg", "")
+        .let(StoreBackend::stripExtension)
     val data = Intent()
     data.putExtra("path", path)
     setResult(RESULT_OK, data)

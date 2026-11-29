@@ -171,6 +171,11 @@
       android:exported="false"
       android:label="@string/activity_label_pgp_key_manager"
       android:parentActivityName=".ui.settings.SettingsActivity" />
+    <activity
+      android:name=".ui.age.AgeIdentityActivity"
+      android:exported="false"
+      android:label="@string/activity_label_age_identities"
+      android:parentActivityName=".ui.settings.SettingsActivity" />
   </application>
 
   <queries>

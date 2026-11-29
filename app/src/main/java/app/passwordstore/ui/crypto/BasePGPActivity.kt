@@ -18,10 +18,14 @@ import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import app.passwordstore.R
+import app.passwordstore.crypto.AgeKeyUtils
+import app.passwordstore.crypto.AgeRecipient
 import app.passwordstore.crypto.PGPIdentifier
 import app.passwordstore.data.crypto.CryptoRepository
+import app.passwordstore.data.crypto.StoreBackend
 import app.passwordstore.data.repo.PasswordRepository
 import app.passwordstore.injection.prefs.SettingsPreferences
+import app.passwordstore.ui.age.AgeIdentityActivity
 import app.passwordstore.ui.pgp.PGPKeyImportActivity
 import app.passwordstore.util.coroutines.DispatcherProvider
 import app.passwordstore.util.extensions.clipboard
@@ -52,7 +56,7 @@ open class BasePGPActivity : AppCompatActivity() {
   /**
    * Name of the password file
    *
-   * Converts personal/auth.foo.org/john_doe@example.org.gpg to john_doe.example.org
+   * Converts personal/auth.foo.org/john_doe@example.org.gpg (or .age) to john_doe@example.org
    */
   val name: String by unsafeLazy { File(fullPath).nameWithoutExtension }
 
@@ -103,19 +107,39 @@ open class BasePGPActivity : AppCompatActivity() {
   }
 
   /**
-   * Function to execute [onKeysExist] only if there are PGP keys imported in the app's key manager.
+   * Function to execute [onKeysExist] only if the keys needed by [backend] exist: PGP keys in the
+   * app's key manager, or at least one age identity for passage entries.
    */
-  fun requireKeysExist(onKeysExist: () -> Unit) {
+  fun requireKeysExist(backend: StoreBackend = StoreBackend.PGP, onKeysExist: () -> Unit) {
     lifecycleScope.launch {
-      val hasKeys = repository.hasKeys()
+      val hasKeys =
+        when (backend) {
+          StoreBackend.PGP -> repository.hasKeys()
+          StoreBackend.AGE -> repository.hasAgeIdentities()
+        }
       if (!hasKeys) {
         withContext(dispatcherProvider.main()) {
+          val (title, message, target) =
+            when (backend) {
+              StoreBackend.PGP ->
+                Triple(
+                  R.string.no_keys_imported_dialog_title,
+                  R.string.no_keys_imported_dialog_message,
+                  PGPKeyImportActivity::class.java,
+                )
+              StoreBackend.AGE ->
+                Triple(
+                  R.string.no_age_identity_dialog_title,
+                  R.string.no_age_identity_dialog_message,
+                  AgeIdentityActivity::class.java,
+                )
+            }
           MaterialAlertDialogBuilder(this@BasePGPActivity)
-            .setTitle(resources.getString(R.string.no_keys_imported_dialog_title))
-            .setMessage(resources.getString(R.string.no_keys_imported_dialog_message))
+            .setTitle(resources.getString(title))
+            .setMessage(resources.getString(message))
             .setPositiveButton(resources.getString(R.string.button_label_import)) { _, _ ->
               onKeyImport = onKeysExist
-              keyImportAction.launch(Intent(this@BasePGPActivity, PGPKeyImportActivity::class.java))
+              keyImportAction.launch(Intent(this@BasePGPActivity, target))
             }
             .show()
         }
@@ -183,6 +207,24 @@ open class BasePGPActivity : AppCompatActivity() {
       error("Failed to parse identifiers from .gpg-id: ${gpgIdentifierFile.readText()}")
     }
     return gpgIdentifiers
+  }
+
+  /**
+   * Reads the recipients from the `.age-recipients` file closest to [subDir], like passage does.
+   * Returns an empty list when there is none, meaning entries are encrypted to our own identities.
+   */
+  fun getAgeRecipients(subDir: String): List<AgeRecipient> {
+    val repoRoot = PasswordRepository.getRepositoryDirectory()
+    val recipientsFile =
+      File(repoRoot, subDir).findTillRoot(StoreBackend.AGE.markerFile, repoRoot)
+        ?: return emptyList()
+    return AgeKeyUtils.parseRecipientLines(recipientsFile.readLines())
+  }
+
+  /** The backend new entries in [subDir] (relative to the repository) should be encrypted with. */
+  fun backendForDirectory(subDir: String): StoreBackend {
+    val repoRoot = PasswordRepository.getRepositoryDirectory()
+    return StoreBackend.forDirectory(File(repoRoot, subDir), repoRoot)
   }
 
   @Suppress("ReturnCount")

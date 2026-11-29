@@ -42,6 +42,13 @@ class StrictDomainRegexTest {
   }
 
   @Test
+  fun acceptsAgeEntries() {
+    assertTrue("work/example.org/john.doe@example.org.age" matchedForDomain "example.org")
+    assertTrue("www.login.example.org.age" matchedForDomain "example.org")
+    assertFalse("login.example.org.age" matchedForDomain "xample.org")
+  }
+
+  @Test
   fun rejectNonGpgComponentMatches() {
     assertFalse("work/example.org" matchedForDomain "example.org")
   }

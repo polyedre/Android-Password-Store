@@ -28,16 +28,23 @@ android {
 
   androidResources { generateLocaleConfig = true }
 
-  packaging { resources.excludes.add("META-INF/versions/**") }
+  packaging {
+    resources.excludes.add("META-INF/versions/**")
+    // BouncyCastle 1.86 jars each ship the same license files.
+    resources.pickFirsts.addAll(listOf("META-INF/LICENSE.md", "META-INF/NOTICE.md"))
+  }
 }
 
 dependencies {
   implementation(platform(libs.compose.bom))
   kapt(libs.dagger.hilt.compiler)
+  // Hilt's processor must be able to read Kotlin 2.4 metadata.
+  kapt(libs.kotlin.metadataJvm)
   implementation(libs.androidx.annotation)
   coreLibraryDesugaring(libs.android.desugarJdkLibs)
   implementation(projects.autofillParser)
   implementation(projects.coroutineUtils)
+  implementation(projects.crypto.age)
   implementation(projects.crypto.pgpainless)
   implementation(projects.format.common)
   implementation(projects.passgen.diceware)
@@ -81,6 +88,7 @@ dependencies {
   implementation(libs.thirdparty.modernAndroidPrefs)
   implementation(libs.thirdparty.leakcanary.plumber)
   implementation(libs.thirdparty.sshj)
+  implementation(libs.thirdparty.bouncycastle.bcpkix)
   implementation(libs.thirdparty.bouncycastle.bcprov)
   implementation(libs.thirdparty.bouncycastle.bcutil)
 

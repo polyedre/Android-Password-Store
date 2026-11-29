@@ -6,6 +6,7 @@ package app.passwordstore.data.repo
 
 import androidx.core.content.edit
 import app.passwordstore.Application
+import app.passwordstore.data.crypto.StoreBackend
 import app.passwordstore.data.password.PasswordItem
 import app.passwordstore.util.extensions.sharedPrefs
 import app.passwordstore.util.extensions.unsafeLazy
@@ -151,7 +152,8 @@ object PasswordRepository {
   private fun getFilesList(path: File): ArrayList<File> {
     if (!path.exists()) return ArrayList()
     val files =
-      (path.listFiles { file -> file.isDirectory || file.extension == "gpg" } ?: emptyArray())
+      (path.listFiles { file -> file.isDirectory || StoreBackend.isPasswordFile(file) }
+          ?: emptyArray())
         .toList()
     val items = ArrayList<File>()
     items.addAll(files)

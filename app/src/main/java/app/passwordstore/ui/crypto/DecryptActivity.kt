@@ -15,8 +15,10 @@ import androidx.lifecycle.lifecycleScope
 import app.passwordstore.Application.Companion.screenWasOff
 import app.passwordstore.R
 import app.passwordstore.crypto.PGPIdentifier
+import app.passwordstore.crypto.errors.IncorrectPassphraseException
 import app.passwordstore.crypto.errors.NonStandardAEAD
 import app.passwordstore.data.crypto.PGPPassphraseCache
+import app.passwordstore.data.crypto.StoreBackend
 import app.passwordstore.data.passfile.PasswordEntry
 import app.passwordstore.data.password.FieldItem
 import app.passwordstore.databinding.DecryptLayoutBinding
@@ -31,8 +33,11 @@ import app.passwordstore.util.features.Feature.EnablePGPPassphraseCache
 import app.passwordstore.util.features.Features
 import app.passwordstore.util.settings.Constants
 import app.passwordstore.util.settings.PreferenceKeys
+import com.github.michaelbull.result.get
+import com.github.michaelbull.result.getError
 import com.github.michaelbull.result.onFailure
 import com.github.michaelbull.result.runCatching
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -72,7 +77,10 @@ class DecryptActivity : BasePGPActivity() {
         true
       }
     }
-    if (
+    if (StoreBackend.forFile(File(fullPath)) == StoreBackend.AGE) {
+      // passage entry: unlocked with the stored age identities, no PGP passphrase cache.
+      requireKeysExist(StoreBackend.AGE) { decryptAge(isError = false) }
+    } else if (
       features.isEnabled(EnablePGPPassphraseCache) &&
         BiometricAuthenticator.canAuthenticate(this@DecryptActivity)
     ) {
@@ -247,19 +255,17 @@ class DecryptActivity : BasePGPActivity() {
     val message = withContext(dispatcherProvider.io()) { File(fullPath).readBytes().inputStream() }
     val outputStream = ByteArrayOutputStream()
     val result = repository.decrypt(passphrase, identifiers, message, outputStream)
-    if (result.isOk) {
-      val entry = passwordEntryFactory.create(result.value.toByteArray())
-      passwordEntry = entry
-      createPasswordUI(entry)
-      startAutoDismissTimer()
+    val error = result.getError()
+    if (error == null) {
+      showEntry(result.get()!!.toByteArray())
       onSuccess()
     } else {
-      logcat(ERROR) { result.error.stackTraceToString() }
-      when (result.error) {
+      logcat(ERROR) { error.stackTraceToString() }
+      when (error) {
         is NonStandardAEAD -> {
           BasicBottomSheet.Builder(this)
             .setTitle(getString(R.string.aead_detect_title))
-            .setMessage(getString(R.string.aead_detect_message, result.error.message))
+            .setMessage(getString(R.string.aead_detect_message, error.message))
             .setPositiveButtonClickListener(getString(R.string.dialog_ok)) {
               setResult(RESULT_CANCELED)
               finish()
@@ -272,6 +278,61 @@ class DecryptActivity : BasePGPActivity() {
             .show(supportFragmentManager, "AEAD_INFO_SHEET")
         }
         else -> decrypt(isError = true, authResult = authResult)
+      }
+    }
+  }
+
+  private suspend fun showEntry(decrypted: ByteArray) {
+    val entry = passwordEntryFactory.create(decrypted)
+    passwordEntry = entry
+    createPasswordUI(entry)
+    startAutoDismissTimer()
+  }
+
+  /** Decrypts a passage (`.age`) entry, asking for the identity passphrase only if needed. */
+  private fun decryptAge(isError: Boolean) {
+    lifecycleScope.launch(dispatcherProvider.main()) {
+      if (!repository.isAgeIdentityPassphraseProtected()) {
+        decryptAgeWithPassphrase(passphrase = "", isProtected = false)
+        return@launch
+      }
+      if (retries < MAX_RETRIES) {
+        retries += 1
+      } else {
+        finish()
+        return@launch
+      }
+      val dialog = PasswordDialog.newInstance(cacheEnabled = false, clearCache = true)
+      if (isError) dialog.setError()
+      dialog.show(supportFragmentManager, "PASSWORD_DIALOG")
+      dialog.setFragmentResultListener(PasswordDialog.PASSWORD_RESULT_KEY) { key, bundle ->
+        if (key == PasswordDialog.PASSWORD_RESULT_KEY) {
+          val passphrase = bundle.getString(PasswordDialog.PASSWORD_PHRASE_KEY)!!
+          lifecycleScope.launch(dispatcherProvider.main()) {
+            decryptAgeWithPassphrase(passphrase, isProtected = true)
+          }
+        }
+      }
+    }
+  }
+
+  private suspend fun decryptAgeWithPassphrase(passphrase: String, isProtected: Boolean) {
+    val message = withContext(dispatcherProvider.io()) { File(fullPath).readBytes().inputStream() }
+    val result = repository.decryptAge(passphrase, message, ByteArrayOutputStream())
+    val error = result.getError()
+    when {
+      error == null -> showEntry(result.get()!!.toByteArray())
+      // A wrong passphrase is worth another try; anything else (e.g. the entry was not
+      // encrypted to any of our identities) will not get better by retrying.
+      isProtected && error is IncorrectPassphraseException -> decryptAge(isError = true)
+      else -> {
+        logcat(ERROR) { error.stackTraceToString() }
+        MaterialAlertDialogBuilder(this)
+          .setTitle(R.string.age_decryption_failed_title)
+          .setMessage(getString(R.string.age_decryption_failed_message, error.message))
+          .setPositiveButton(android.R.string.ok) { _, _ -> finish() }
+          .setOnCancelListener { finish() }
+          .show()
       }
     }
   }

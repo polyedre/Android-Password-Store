@@ -5,6 +5,7 @@
 
 package app.passwordstore.injection.crypto
 
+import app.passwordstore.crypto.AgeCryptoHandler
 import app.passwordstore.crypto.PGPainlessCryptoHandler
 import dagger.Module
 import dagger.Provides
@@ -15,4 +16,6 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 object CryptoHandlerModule {
   @Provides fun providePgpCryptoHandler() = PGPainlessCryptoHandler()
+
+  @Provides fun provideAgeCryptoHandler() = AgeCryptoHandler()
 }

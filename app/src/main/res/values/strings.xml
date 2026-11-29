@@ -387,4 +387,35 @@
   <string name="aead_detect_title">AEAD encryption detected</string>
   <string name="aead_detect_message">%1$s, see https://passwordstore.app/fix-aead for more information</string>
   <string name="clear_cached_password_on_screen_off">Clear cached password on screen-off</string>
+
+  <!-- age / passage support -->
+  <string name="activity_label_age_identities">age identities</string>
+  <string name="pref_age_identities_title">age identities (passage)</string>
+  <string name="pref_age_identities_summary">Generate or import the age identity used to decrypt passage stores</string>
+  <string name="no_age_identity_dialog_title">No age identity</string>
+  <string name="no_age_identity_dialog_message">This store is encrypted with age (passage). Generate an identity on this device or import one to continue.</string>
+  <string name="age_decryption_failed_title">Decryption failed</string>
+  <string name="age_decryption_failed_message">Could not decrypt this entry: %1$s\n\nMake sure one of your age identities is listed in the store\'s .age-recipients and that the store was re-encrypted (passage reencrypt).</string>
+  <string name="password_creation_encryption_fail_title">Encryption failed</string>
+  <string name="age_identity_add">Add identity</string>
+  <string name="age_identity_generate">Generate identity</string>
+  <string name="age_identity_generate_message">Optionally protect the new identity with a passphrase. Leave empty to store it unprotected.</string>
+  <string name="age_identity_import">Import identity file</string>
+  <string name="age_identity_added_title">Identity added</string>
+  <string name="age_identity_added_message">Add this recipient to the store\'s .age-recipients on your computer, then run passage reencrypt and push.</string>
+  <string name="age_identity_copy">Copy</string>
+  <string name="age_identity_share">Share recipient</string>
+  <string name="age_identity_protected">Passphrase protected</string>
+  <string name="age_identity_unprotected">Not passphrase protected</string>
+  <string name="age_identity_passphrase_title">Identity passphrase</string>
+  <string name="age_identity_passphrase_message">This identity file is passphrase protected.</string>
+  <string name="age_identity_passphrase_wrong">Incorrect passphrase, try again.</string>
+  <string name="age_identity_passphrase_hint">Passphrase</string>
+  <string name="age_identity_passphrase_confirm_hint">Confirm passphrase</string>
+  <string name="age_identity_exists_title">Identity already present</string>
+  <string name="age_identity_exists_message">An identity with the same recipient already exists. Replace it?</string>
+  <string name="age_identity_invalid">This file does not contain a valid age identity.</string>
+  <string name="age_identity_delete_title">Delete identity?</string>
+  <string name="age_identity_delete_message">Entries encrypted only to this identity will no longer be readable on this device.</string>
+  <string name="age_identity_empty_guidance">No age identities yet. Generate one here and add its recipient to .age-recipients on your computer, or import an existing identities file.</string>
 </resources>

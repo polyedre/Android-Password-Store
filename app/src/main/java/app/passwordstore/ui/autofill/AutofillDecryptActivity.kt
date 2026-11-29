@@ -18,6 +18,7 @@ import app.passwordstore.Application.Companion.screenWasOff
 import app.passwordstore.R
 import app.passwordstore.crypto.PGPIdentifier
 import app.passwordstore.data.crypto.PGPPassphraseCache
+import app.passwordstore.data.crypto.StoreBackend
 import app.passwordstore.data.passfile.PasswordEntry
 import app.passwordstore.data.repo.PasswordRepository
 import app.passwordstore.ui.crypto.BasePGPActivity
@@ -77,6 +78,10 @@ class AutofillDecryptActivity : BasePGPActivity() {
     val action = if (isSearchAction) AutofillAction.Search else AutofillAction.Match
     directoryStructure = AutofillPreferences.directoryStructure(this)
     logcat { action.toString() }
+    if (StoreBackend.forFile(File(filePath)) == StoreBackend.AGE) {
+      requireKeysExist(StoreBackend.AGE) { decryptAge(File(filePath), clientState, action) }
+      return
+    }
     requireKeysExist {
       if (
         features.isEnabled(EnablePGPPassphraseCache) && BiometricAuthenticator.canAuthenticate(this)
@@ -176,7 +181,56 @@ class AutofillDecryptActivity : BasePGPActivity() {
     action: AutofillAction,
     password: String,
   ) {
-    val credentials = decryptCredential(filePath, password, identifiers)
+    finishWithCredentials(decryptCredential(filePath, password, identifiers), clientState, action)
+  }
+
+  /** Decrypts a passage (`.age`) entry, asking for the identity passphrase only if needed. */
+  private fun decryptAge(file: File, clientState: Bundle, action: AutofillAction) {
+    lifecycleScope.launch(dispatcherProvider.main()) {
+      if (!repository.isAgeIdentityPassphraseProtected()) {
+        finishWithCredentials(decryptAgeCredential(file, passphrase = ""), clientState, action)
+        return@launch
+      }
+      val dialog = PasswordDialog.newInstance(cacheEnabled = false, clearCache = true)
+      dialog.show(supportFragmentManager, "PASSWORD_DIALOG")
+      dialog.setFragmentResultListener(PasswordDialog.PASSWORD_RESULT_KEY) { key, bundle ->
+        if (key == PasswordDialog.PASSWORD_RESULT_KEY) {
+          val passphrase = bundle.getString(PasswordDialog.PASSWORD_PHRASE_KEY)!!
+          lifecycleScope.launch(dispatcherProvider.main()) {
+            finishWithCredentials(decryptAgeCredential(file, passphrase), clientState, action)
+          }
+        }
+      }
+    }
+  }
+
+  private suspend fun decryptAgeCredential(file: File, passphrase: String): Credentials? {
+    val input =
+      runCatching { withContext(dispatcherProvider.io()) { file.readBytes().inputStream() } }
+        .getOrElse { e ->
+          logcat(ERROR) { e.asLog("File to decrypt not found") }
+          return null
+        }
+    val decrypted =
+      repository.decryptAge(passphrase, input, ByteArrayOutputStream()).getOrElse { e ->
+        logcat(ERROR) { e.asLog("Decryption failed") }
+        return null
+      }
+    return runCatching {
+        val entry = passwordEntryFactory.create(decrypted.toByteArray())
+        AutofillPreferences.credentialsFromStoreEntry(this, file, entry, directoryStructure)
+      }
+      .getOrElse { e ->
+        logcat(ERROR) { e.asLog("Failed to parse password entry") }
+        null
+      }
+  }
+
+  private suspend fun finishWithCredentials(
+    credentials: Credentials?,
+    clientState: Bundle,
+    action: AutofillAction,
+  ) {
     if (credentials == null) {
       setResult(RESULT_CANCELED)
     } else {

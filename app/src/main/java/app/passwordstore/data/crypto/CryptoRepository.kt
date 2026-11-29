@@ -6,6 +6,11 @@
 package app.passwordstore.data.crypto
 
 import android.content.SharedPreferences
+import app.passwordstore.crypto.AgeCryptoHandler
+import app.passwordstore.crypto.AgeDecryptOptions
+import app.passwordstore.crypto.AgeEncryptOptions
+import app.passwordstore.crypto.AgeKeyManager
+import app.passwordstore.crypto.AgeRecipient
 import app.passwordstore.crypto.PGPDecryptOptions
 import app.passwordstore.crypto.PGPEncryptOptions
 import app.passwordstore.crypto.PGPIdentifier
@@ -14,6 +19,7 @@ import app.passwordstore.crypto.PGPainlessCryptoHandler
 import app.passwordstore.injection.prefs.SettingsPreferences
 import app.passwordstore.util.coroutines.DispatcherProvider
 import app.passwordstore.util.settings.PreferenceKeys
+import com.github.michaelbull.result.andThen
 import com.github.michaelbull.result.filterValues
 import com.github.michaelbull.result.map
 import com.github.michaelbull.result.mapBoth
@@ -27,6 +33,8 @@ class CryptoRepository
 constructor(
   private val pgpKeyManager: PGPKeyManager,
   private val pgpCryptoHandler: PGPainlessCryptoHandler,
+  private val ageKeyManager: AgeKeyManager,
+  private val ageCryptoHandler: AgeCryptoHandler,
   private val dispatcherProvider: DispatcherProvider,
   @SettingsPreferences private val settings: SharedPreferences,
 ) {
@@ -66,5 +74,50 @@ constructor(
           .build()
       val keys = identities.map { id -> pgpKeyManager.getKeyById(id) }.filterValues()
       pgpCryptoHandler.encrypt(keys, content, out, encryptionOptions).map { out }
+    }
+
+  /** Returns `true` if at least one age identity has been imported or generated. */
+  suspend fun hasAgeIdentities(): Boolean =
+    withContext(dispatcherProvider.io()) {
+      ageKeyManager.getAllKeys().mapBoth(success = { it.isNotEmpty() }, failure = { false })
+    }
+
+  /** Returns `true` if any stored age identity needs a passphrase to be unlocked. */
+  suspend fun isAgeIdentityPassphraseProtected(): Boolean =
+    withContext(dispatcherProvider.io()) {
+      ageKeyManager
+        .getAllKeys()
+        .mapBoth(success = { ageCryptoHandler.isPassphraseProtected(it) }, failure = { false })
+    }
+
+  /** Decrypts a passage `.age` entry with every stored age identity. */
+  suspend fun decryptAge(
+    passphrase: String,
+    message: ByteArrayInputStream,
+    out: ByteArrayOutputStream,
+  ) =
+    withContext(dispatcherProvider.io()) {
+      ageKeyManager.getAllKeys().andThen { keys ->
+        ageCryptoHandler.decrypt(keys, passphrase, message, out, AgeDecryptOptions()).map { out }
+      }
+    }
+
+  /**
+   * Encrypts [content] for passage. [recipients] come from the nearest `.age-recipients` file; when
+   * there is none, passage encrypts to its own identities, so we fall back to ours.
+   */
+  suspend fun encryptAge(
+    recipients: List<AgeRecipient>,
+    content: ByteArrayInputStream,
+    out: ByteArrayOutputStream,
+  ) =
+    withContext(dispatcherProvider.io()) {
+      val targets =
+        recipients.ifEmpty { ageKeyManager.getAllRecipients().mapBoth({ it }, { emptyList() }) }
+      val options =
+        AgeEncryptOptions.Builder()
+          .withAsciiArmor(settings.getBoolean(PreferenceKeys.ASCII_ARMOR, false))
+          .build()
+      ageCryptoHandler.encryptToRecipients(targets, content, out, options).map { out }
     }
 }

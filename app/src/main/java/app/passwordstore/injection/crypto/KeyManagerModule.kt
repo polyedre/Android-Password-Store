@@ -6,6 +6,7 @@
 package app.passwordstore.injection.crypto
 
 import android.content.Context
+import app.passwordstore.crypto.AgeKeyManager
 import app.passwordstore.crypto.PGPKeyManager
 import app.passwordstore.util.coroutines.DispatcherProvider
 import dagger.Module
@@ -24,6 +25,15 @@ object KeyManagerModule {
     dispatcherProvider: DispatcherProvider,
   ): PGPKeyManager {
     return PGPKeyManager(keyDir, dispatcherProvider.io())
+  }
+
+  /** age identities live directly under filesDir, in [AgeKeyManager]'s own subdirectory. */
+  @Provides
+  fun provideAgeKeyManager(
+    @ApplicationContext context: Context,
+    dispatcherProvider: DispatcherProvider,
+  ): AgeKeyManager {
+    return AgeKeyManager(context.filesDir.absolutePath, dispatcherProvider.io())
   }
 
   @Provides

@@ -6,6 +6,7 @@ package app.passwordstore.data.password
 
 import android.content.Context
 import android.content.Intent
+import app.passwordstore.data.crypto.StoreBackend
 import app.passwordstore.data.repo.PasswordRepository
 import app.passwordstore.ui.crypto.BasePGPActivity
 import app.passwordstore.ui.main.LaunchActivity
@@ -32,7 +33,7 @@ data class PasswordItem(
   }
 
   override fun toString(): String {
-    return name.replace("\\.gpg$".toRegex(), "")
+    return StoreBackend.stripExtension(name)
   }
 
   override fun hashCode(): Int {
