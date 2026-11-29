@@ -43,6 +43,19 @@ class VersioningPlugin : Plugin<Project> {
         requireNotNull(versionProps.getProperty(VERSIONING_PROP_VERSION_CODE).toInt()) {
           "version.properties must contain a '$VERSIONING_PROP_VERSION_CODE' property"
         }
+      // CI builds pass `-PbuildNumber=<n>` so that every build gets a unique, monotonically
+      // increasing versionCode and versionName, which app stores like Obtainium rely on.
+      val buildNumber = providers.gradleProperty(BUILD_NUMBER_PROPERTY).orNull?.toInt()
+      val effectiveVersionName =
+        if (buildNumber == null) versionName else "$versionName.$buildNumber"
+      val effectiveVersionCode =
+        if (buildNumber == null) versionCode
+        else {
+          require(buildNumber in 0 until BUILD_NUMBER_MULTIPLIER) {
+            "$BUILD_NUMBER_PROPERTY must be between 0 and ${BUILD_NUMBER_MULTIPLIER - 1}"
+          }
+          versionCode * BUILD_NUMBER_MULTIPLIER + buildNumber
+        }
       project.plugins.withType<AppPlugin> {
         androidAppPluginApplied.set(true)
         extensions.configure<ApplicationAndroidComponentsExtension> {
@@ -51,8 +64,8 @@ class VersioningPlugin : Plugin<Project> {
               variant.outputs.single {
                 it.outputType == VariantOutputConfiguration.OutputType.SINGLE
               }
-            mainOutput.versionName.set(versionName)
-            mainOutput.versionCode.set(versionCode)
+            mainOutput.versionName.set(effectiveVersionName)
+            mainOutput.versionCode.set(effectiveVersionCode)
           }
         }
       }
@@ -90,3 +103,6 @@ class VersioningPlugin : Plugin<Project> {
     }
   }
 }
+
+private const val BUILD_NUMBER_PROPERTY = "buildNumber"
+private const val BUILD_NUMBER_MULTIPLIER = 10_000
