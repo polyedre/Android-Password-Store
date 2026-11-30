@@ -42,8 +42,8 @@ import app.passwordstore.util.extensions.viewBinding
 import app.passwordstore.util.settings.DirectoryStructure
 import app.passwordstore.util.settings.PreferenceKeys
 import com.github.michaelbull.result.getError
-import com.github.michaelbull.result.onFailure
-import com.github.michaelbull.result.onSuccess
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
 import com.github.michaelbull.result.runCatching
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.zxing.BinaryBitmap
@@ -137,7 +137,7 @@ class PasswordCreationActivity : BasePGPActivity() {
           snackbar(message = getString(R.string.otp_import_success))
           binding.otpImportButton.isVisible = false
         }
-        .onFailure { snackbar(message = getString(R.string.otp_import_failure_generic)) }
+        .onErr { snackbar(message = getString(R.string.otp_import_failure_generic)) }
     }
 
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -512,13 +512,13 @@ class PasswordCreationActivity : BasePGPActivity() {
               commitChange(
                   resources.getString(commitMessageRes, getLongName(fullPath, repoPath, editName))
                 )
-                .onSuccess {
+                .onOk {
                   setResult(RESULT_OK, returnIntent)
                   finish()
                 }
             }
           }
-          .onFailure { e ->
+          .onErr { e ->
             if (e is IOException) {
               logcat(ERROR) { e.asLog("Failed to write password file") }
               setResult(RESULT_CANCELED)
