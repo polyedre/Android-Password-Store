@@ -12,8 +12,10 @@ import app.passwordstore.crypto.TestUtils.AllKeys
 import app.passwordstore.crypto.TestUtils.getArmoredSecretKeyWithMultipleIdentities
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 import org.bouncycastle.openpgp.PGPSecretKeyRing
 
 class KeyUtilsTest {
@@ -31,10 +33,12 @@ class KeyUtilsTest {
 
   @Test
   fun isKeyUsable() {
-    val params = AllKeys.entries.map { it to (it != AllKeys.AEAD_PUB && it != AllKeys.AEAD_SEC) }
-    params.forEach { (allKeys, isUsable) ->
+    // PGPainless 2.x accepts the AEAD fixtures (RSA keys with SHA-1 binding signatures), which
+    // 1.x rejected, so every fixture key is expected to be usable.
+    AllKeys.entries.forEach { allKeys ->
       val key = PGPKey(allKeys.keyMaterial)
-      assertEquals(isUsable, isKeyUsable(key), "${allKeys.name} failed expectation:")
+      assertTrue(isKeyUsable(key), "${allKeys.name} failed expectation:")
     }
+    assertFalse(isKeyUsable(PGPKey(TestUtils.getSignOnlySecretKey())))
   }
 }

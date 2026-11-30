@@ -9,8 +9,10 @@ plugins {
 
 android {
   namespace = "app.passwordstore.passgen.diceware"
-  buildFeatures { androidResources = true }
-  sourceSets { getByName("test") { resources.srcDir("src/main/res/raw") } }
+  androidResources.enable = true
+  sourceSets { getByName("test") { resources.directories.add("src/main/res/raw") } }
+  // AGP 9 applies packaging excludes to unit test resources, which would drop the wordlist.
+  packaging.resources.excludes.remove("**/*.txt")
 }
 
 dependencies {

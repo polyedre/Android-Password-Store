@@ -103,6 +103,7 @@ class PGPainlessCryptoHandlerTest {
   }
 
   @Test
+  @Suppress("DEPRECATION") // PGPainless 2 v1 API, see PGPainlessCryptoHandler.
   fun encryptMultiple() {
     val alice =
       PGPainless.generateKeyRing().modernKeyRing("Alice <owner@example.com>", KEY_PASSPHRASE)
@@ -119,7 +120,7 @@ class PGPainlessCryptoHandlerTest {
       )
     assertTrue(encryptRes.isOk)
     val message = ciphertextStream.toByteArray().decodeToString()
-    val info = MessageInspector.determineEncryptionInfoForMessage(message)
+    val info = MessageInspector().determineEncryptionInfoForMessage(message)
     assertTrue(info.isEncrypted)
     assertEquals(2, info.keyIds.size)
     assertFalse(info.isSignedOnly)
@@ -166,12 +167,15 @@ class PGPainlessCryptoHandlerTest {
   }
 
   @Test
+  @Suppress("DEPRECATION") // PGPainless 2 v1 API, see PGPainlessCryptoHandler.
   fun detectsKeysWithoutPassphrase() {
     // Uses the internal method instead of the public API because GnuPG seems to have made it
     // impossible to generate a key without a passphrase and I can't care to find a magical
     // incantation to convince it I am smarter than whatever they are protecting against.
     assertFalse(
-      cryptoHandler.keyringHasPassphrase(PGPainless.generateKeyRing().modernKeyRing("John Doe"))
+      cryptoHandler.keyringHasPassphrase(
+        PGPainless.generateKeyRing().modernKeyRing("John Doe").pgpSecretKeyRing
+      )
     )
   }
 
@@ -183,11 +187,12 @@ class PGPainlessCryptoHandlerTest {
   }
 
   @Test
+  @Suppress("DEPRECATION") // PGPainless 2 v1 API, see PGPainlessCryptoHandler.
   fun decryptWithPublicKeys() {
     val alice =
       PGPainless.generateKeyRing().modernKeyRing("Alice <owner@example.com>", KEY_PASSPHRASE)
     val bob = PGPainless.generateKeyRing().modernKeyRing("Bob <owner@example.com>", KEY_PASSPHRASE)
-    val bobCertificate = PGPainless.extractCertificate(bob)
+    val bobCertificate = PGPainless.extractCertificate(bob.pgpSecretKeyRing)
     val aliceKey = PGPKey(PGPainless.asciiArmor(alice).encodeToByteArray())
     val bobPublicKey = PGPKey(PGPainless.asciiArmor(bobCertificate).encodeToByteArray())
     val ciphertextStream = ByteArrayOutputStream()
@@ -200,7 +205,7 @@ class PGPainlessCryptoHandlerTest {
       )
     assertTrue(encryptRes.isOk)
     val message = ciphertextStream.toByteArray().decodeToString()
-    val info = MessageInspector.determineEncryptionInfoForMessage(message)
+    val info = MessageInspector().determineEncryptionInfoForMessage(message)
     assertTrue(info.isEncrypted)
     assertEquals(2, info.keyIds.size)
     assertFalse(info.isSignedOnly)

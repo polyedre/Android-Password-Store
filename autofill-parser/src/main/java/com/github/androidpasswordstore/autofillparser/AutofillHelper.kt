@@ -82,12 +82,11 @@ public fun computeCertificatesHash(context: Context, appPackage: String): String
  */
 internal val AssistStructure.ViewNode.webOrigin: String?
   @RequiresApi(Build.VERSION_CODES.O)
-  get() =
-    webDomain?.let { domain ->
-      val scheme =
-        (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) webScheme else null) ?: "https"
-      "$scheme://$domain"
-    }
+  get() = webDomain?.let { domain ->
+    val scheme =
+      (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) webScheme else null) ?: "https"
+    "$scheme://$domain"
+  }
 
 @RequiresApi(Build.VERSION_CODES.O)
 public class FixedSaveCallback(private val context: Context, private val callback: SaveCallback) {

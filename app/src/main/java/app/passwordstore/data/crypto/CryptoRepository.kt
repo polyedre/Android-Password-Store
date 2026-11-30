@@ -130,8 +130,9 @@ constructor(
     out: ByteArrayOutputStream,
   ) =
     withContext(dispatcherProvider.io()) {
-      val targets =
-        recipients.ifEmpty { ageKeyManager.getAllRecipients().mapBoth({ it }, { emptyList() }) }
+      val targets = recipients.ifEmpty {
+        ageKeyManager.getAllRecipients().mapBoth({ it }, { emptyList() })
+      }
       val options =
         AgeEncryptOptions.Builder()
           .withAsciiArmor(settings.getBoolean(PreferenceKeys.ASCII_ARMOR, false))

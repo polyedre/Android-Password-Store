@@ -8,8 +8,8 @@ package app.passwordstore.gradle
 import app.passwordstore.gradle.LintConfig.configureLint
 import app.passwordstore.gradle.flavors.configureSlimTests
 import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.dsl.CommonExtension
 import com.android.build.api.dsl.LibraryExtension
-import com.android.build.gradle.TestedExtension
 import org.gradle.accessors.dm.LibrariesForLibs
 import org.gradle.api.Project
 import org.gradle.api.tasks.testing.Test
@@ -19,23 +19,23 @@ import org.gradle.kotlin.dsl.withType
 
 object AndroidCommon {
   fun configure(project: Project) {
-    project.extensions.configure<TestedExtension> {
-      compileSdkVersion(35)
-      defaultConfig {
-        minSdk = 26
-        targetSdk = 34
-      }
+    project.extensions.findByType<ApplicationExtension>()?.run { defaultConfig.targetSdk = 34 }
+    project.extensions.configure<CommonExtension> {
+      compileSdk = 37
+      compileSdkMinor = 1
+      defaultConfig.minSdk = 26
 
-      packagingOptions {
+      packaging.apply {
         resources.excludes.add("**/*.version")
         resources.excludes.add("**/*.txt")
         resources.excludes.add("**/*.kotlin_module")
         resources.excludes.add("**/plugin.properties")
         resources.excludes.add("**/META-INF/AL2.0")
         resources.excludes.add("**/META-INF/LGPL2.1")
+        resources.excludes.add("**/META-INF/LICENSE.md")
       }
 
-      testOptions {
+      testOptions.apply {
         animationsDisabled = true
         unitTests.isReturnDefaultValues = true
       }

@@ -136,10 +136,10 @@ class AutofillSmsActivity : AppCompatActivity() {
   private suspend fun waitForSms() {
     val smsClient = SmsCodeRetriever.getAutofillClient(this@AutofillSmsActivity)
     runCatching {
-        withContext(dispatcherProvider.io()) {
-          smsClient.startSmsCodeRetriever().suspendableAwait()
-        }
+      withContext(dispatcherProvider.io()) {
+        smsClient.startSmsCodeRetriever().suspendableAwait()
       }
+    }
       .onErr { e ->
         if (e is ResolvableApiException) {
           e.startResolutionForResult(this@AutofillSmsActivity, 1)

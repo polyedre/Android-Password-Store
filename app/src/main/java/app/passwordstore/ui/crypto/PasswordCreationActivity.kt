@@ -128,15 +128,15 @@ class PasswordCreationActivity : BasePGPActivity() {
 
       val reader = QRCodeReader()
       runCatching {
-          val result = reader.decode(binaryBitmap)
-          val text = result.text
-          val currentExtras = binding.extraContent.text.toString()
-          if (currentExtras.isNotEmpty() && currentExtras.last() != '\n')
-            binding.extraContent.append("\n$text")
-          else binding.extraContent.append(text)
-          snackbar(message = getString(R.string.otp_import_success))
-          binding.otpImportButton.isVisible = false
-        }
+        val result = reader.decode(binaryBitmap)
+        val text = result.text
+        val currentExtras = binding.extraContent.text.toString()
+        if (currentExtras.isNotEmpty() && currentExtras.last() != '\n')
+          binding.extraContent.append("\n$text")
+        else binding.extraContent.append(text)
+        snackbar(message = getString(R.string.otp_import_success))
+        binding.otpImportButton.isVisible = false
+      }
         .onErr { snackbar(message = getString(R.string.otp_import_failure_generic)) }
     }
 
@@ -423,101 +423,97 @@ class PasswordCreationActivity : BasePGPActivity() {
 
       lifecycleScope.launch(dispatcherProvider.main()) {
         runCatching {
-            val result =
-              withContext(dispatcherProvider.io()) {
-                val outputStream = ByteArrayOutputStream()
-                val encrypted =
-                  when (backend) {
-                    StoreBackend.PGP ->
-                      repository.encrypt(gpgIdentifiers, content.byteInputStream(), outputStream)
-                    StoreBackend.AGE ->
-                      repository.encryptAge(ageRecipients, content.byteInputStream(), outputStream)
-                  }
-                // Never write an empty or partial file over an entry.
-                encrypted.getError()?.let { throw it }
-                outputStream
-              }
-            val passwordFile = Paths.get(path)
-            // If we're not editing, this file should not already exist!
-            // Additionally, if we were editing and the incoming and outgoing
-            // filenames differ, it means we renamed. Ensure that the target
-            // doesn't already exist to prevent an accidental overwrite.
-            if (
-              (!editing || (editing && suggestedName != passwordFile.nameWithoutExtension)) &&
-                passwordFile.exists()
-            ) {
-              snackbar(message = getString(R.string.password_creation_duplicate_error))
-              return@runCatching
-            }
-
-            if (!passwordFile.toFile().isInsideRepository()) {
-              snackbar(message = getString(R.string.message_error_destination_outside_repo))
-              return@runCatching
-            }
-
-            withContext(dispatcherProvider.io()) { passwordFile.writeBytes(result.toByteArray()) }
-
-            // associate the new password name with the last name's timestamp in history
-            val preference = getSharedPreferences("recent_password_history", Context.MODE_PRIVATE)
-            val oldExtension = oldEntryFile?.extension ?: extension
-            val oldFilePathHash =
-              "$repoPath/${oldCategory?.trim('/')}/$suggestedName.$oldExtension".base64()
-            val timestamp = preference.getString(oldFilePathHash)
-            if (timestamp != null) {
-              preference.edit {
-                remove(oldFilePathHash)
-                putString(passwordFile.absolutePathString().base64(), timestamp)
-              }
-            }
-
-            val returnIntent = Intent()
-            returnIntent.putExtra(RETURN_EXTRA_CREATED_FILE, path)
-            returnIntent.putExtra(RETURN_EXTRA_NAME, editName)
-            returnIntent.putExtra(RETURN_EXTRA_LONG_NAME, getLongName(fullPath, repoPath, editName))
-
-            if (shouldGeneratePassword) {
-              val directoryStructure = AutofillPreferences.directoryStructure(applicationContext)
-              val entry = passwordEntryFactory.create(content.encodeToByteArray())
-              returnIntent.putExtra(RETURN_EXTRA_PASSWORD, entry.password)
-              val username =
-                entry.username ?: directoryStructure.getUsernameFor(passwordFile.toFile())
-              returnIntent.putExtra(RETURN_EXTRA_USERNAME, username)
-            }
-
-            if (
-              directoryInputLayout.isVisible &&
-                directoryInputLayout.isEnabled &&
-                oldName != editName
-            ) {
-              val oldPath =
-                oldEntryFile?.toPath()
-                  ?: Paths.get(repoPath, oldCategory?.trim('/') ?: "", "$oldName.$extension")
-              if (!oldPath.isSameFileAs(passwordFile) && !oldPath.deleteIfExists()) {
-                setResult(RESULT_CANCELED)
-                MaterialAlertDialogBuilder(this@PasswordCreationActivity)
-                  .setTitle(R.string.password_creation_file_fail_title)
-                  .setMessage(
-                    getString(R.string.password_creation_file_delete_fail_message, oldName)
-                  )
-                  .setCancelable(false)
-                  .setPositiveButton(android.R.string.ok) { _, _ -> finish() }
-                  .show()
-                return@runCatching
-              }
-            }
-
-            val commitMessageRes =
-              if (editing) R.string.git_commit_edit_text else R.string.git_commit_add_text
-            lifecycleScope.launch {
-              commitChange(
-                  resources.getString(commitMessageRes, getLongName(fullPath, repoPath, editName))
-                )
-                .onOk {
-                  setResult(RESULT_OK, returnIntent)
-                  finish()
+          val result =
+            withContext(dispatcherProvider.io()) {
+              val outputStream = ByteArrayOutputStream()
+              val encrypted =
+                when (backend) {
+                  StoreBackend.PGP ->
+                    repository.encrypt(gpgIdentifiers, content.byteInputStream(), outputStream)
+                  StoreBackend.AGE ->
+                    repository.encryptAge(ageRecipients, content.byteInputStream(), outputStream)
                 }
+              // Never write an empty or partial file over an entry.
+              encrypted.getError()?.let { throw it }
+              outputStream
+            }
+          val passwordFile = Paths.get(path)
+          // If we're not editing, this file should not already exist!
+          // Additionally, if we were editing and the incoming and outgoing
+          // filenames differ, it means we renamed. Ensure that the target
+          // doesn't already exist to prevent an accidental overwrite.
+          if (
+            (!editing || (editing && suggestedName != passwordFile.nameWithoutExtension)) &&
+              passwordFile.exists()
+          ) {
+            snackbar(message = getString(R.string.password_creation_duplicate_error))
+            return@runCatching
+          }
+
+          if (!passwordFile.toFile().isInsideRepository()) {
+            snackbar(message = getString(R.string.message_error_destination_outside_repo))
+            return@runCatching
+          }
+
+          withContext(dispatcherProvider.io()) { passwordFile.writeBytes(result.toByteArray()) }
+
+          // associate the new password name with the last name's timestamp in history
+          val preference = getSharedPreferences("recent_password_history", Context.MODE_PRIVATE)
+          val oldExtension = oldEntryFile?.extension ?: extension
+          val oldFilePathHash =
+            "$repoPath/${oldCategory?.trim('/')}/$suggestedName.$oldExtension".base64()
+          val timestamp = preference.getString(oldFilePathHash)
+          if (timestamp != null) {
+            preference.edit {
+              remove(oldFilePathHash)
+              putString(passwordFile.absolutePathString().base64(), timestamp)
             }
           }
+
+          val returnIntent = Intent()
+          returnIntent.putExtra(RETURN_EXTRA_CREATED_FILE, path)
+          returnIntent.putExtra(RETURN_EXTRA_NAME, editName)
+          returnIntent.putExtra(RETURN_EXTRA_LONG_NAME, getLongName(fullPath, repoPath, editName))
+
+          if (shouldGeneratePassword) {
+            val directoryStructure = AutofillPreferences.directoryStructure(applicationContext)
+            val entry = passwordEntryFactory.create(content.encodeToByteArray())
+            returnIntent.putExtra(RETURN_EXTRA_PASSWORD, entry.password)
+            val username =
+              entry.username ?: directoryStructure.getUsernameFor(passwordFile.toFile())
+            returnIntent.putExtra(RETURN_EXTRA_USERNAME, username)
+          }
+
+          if (
+            directoryInputLayout.isVisible && directoryInputLayout.isEnabled && oldName != editName
+          ) {
+            val oldPath =
+              oldEntryFile?.toPath()
+                ?: Paths.get(repoPath, oldCategory?.trim('/') ?: "", "$oldName.$extension")
+            if (!oldPath.isSameFileAs(passwordFile) && !oldPath.deleteIfExists()) {
+              setResult(RESULT_CANCELED)
+              MaterialAlertDialogBuilder(this@PasswordCreationActivity)
+                .setTitle(R.string.password_creation_file_fail_title)
+                .setMessage(getString(R.string.password_creation_file_delete_fail_message, oldName))
+                .setCancelable(false)
+                .setPositiveButton(android.R.string.ok) { _, _ -> finish() }
+                .show()
+              return@runCatching
+            }
+          }
+
+          val commitMessageRes =
+            if (editing) R.string.git_commit_edit_text else R.string.git_commit_add_text
+          lifecycleScope.launch {
+            commitChange(
+                resources.getString(commitMessageRes, getLongName(fullPath, repoPath, editName))
+              )
+              .onOk {
+                setResult(RESULT_OK, returnIntent)
+                finish()
+              }
+          }
+        }
           .onErr { e ->
             if (e is IOException) {
               logcat(ERROR) { e.asLog("Failed to write password file") }

@@ -32,13 +32,13 @@ class SpotlessPlugin : Plugin<Project> {
         target("**/*.xml")
         targetExclude("**/build/", ".idea/")
         trimTrailingWhitespace()
-        indentWithSpaces()
+        leadingTabsToSpaces()
         endWithNewline()
       }
     }
   }
 
   private companion object {
-    private const val KTFMT_VERSION = "0.52"
+    private const val KTFMT_VERSION = "0.64"
   }
 }

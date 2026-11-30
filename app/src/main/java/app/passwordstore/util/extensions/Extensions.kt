@@ -22,11 +22,12 @@ infix fun Int.hasFlag(flag: Int): Boolean {
 fun File.contains(other: File): Boolean {
   if (!isDirectory) return false
   if (!other.exists()) return false
-  val relativePath =
-    runCatching { other.relativeTo(this) }
-      .getOrElse {
-        return false
-      }
+  val relativePath = runCatching {
+    other.relativeTo(this)
+  }
+    .getOrElse {
+      return false
+    }
   // Direct containment is equivalent to the relative path being equal to the filename.
   return relativePath.path == other.name
 }

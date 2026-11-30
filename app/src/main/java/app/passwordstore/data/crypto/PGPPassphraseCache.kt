@@ -40,6 +40,7 @@ class PGPPassphraseCache @Inject constructor(private val dispatcherProvider: Dis
     withContext(dispatcherProvider.io()) { getPreferences(context).edit { clear() } }
   }
 
+  @Suppress("DEPRECATION") // androidx.security:security-crypto has no replacement yet.
   private suspend fun getPreferences(context: Context) =
     withContext(dispatcherProvider.io()) {
       EncryptedSharedPreferences.create(
@@ -51,6 +52,7 @@ class PGPPassphraseCache @Inject constructor(private val dispatcherProvider: Dis
       )
     }
 
+  @Suppress("DEPRECATION") // androidx.security:security-crypto has no replacement yet.
   private suspend fun getOrCreateWrappingMasterKey(context: Context) =
     withContext(dispatcherProvider.io()) {
       MasterKey.Builder(context, "passphrase")

@@ -9,7 +9,10 @@ import app.passwordstore.crypto.PGPIdentifier.KeyId
 import app.passwordstore.crypto.PGPIdentifier.UserId
 import com.github.michaelbull.result.get
 import com.github.michaelbull.result.runCatching
+import org.bouncycastle.bcpg.BCPGInputStream
+import org.bouncycastle.bcpg.PacketTags
 import org.bouncycastle.openpgp.PGPKeyRing
+import org.bouncycastle.openpgp.PGPUtil
 import org.pgpainless.PGPainless
 import org.pgpainless.key.parsing.KeyRingReader
 
@@ -42,11 +45,34 @@ public object KeyUtils {
    * Tests if the given [key] can be used for encryption, which is a bare minimum necessity for the
    * app.
    */
+  @Suppress("DEPRECATION")
   public fun isKeyUsable(key: PGPKey): Boolean {
     return runCatching {
-        val keyRing = tryParseKeyring(key) ?: return false
-        PGPainless.inspectKeyRing(keyRing).isUsableForEncryption
+      val keyRing = tryParseKeyring(key) ?: return false
+      PGPainless.inspectKeyRing(keyRing).isUsableForEncryption
+    }
+      .get() == true
+  }
+
+  /**
+   * Checks whether [ciphertext] holds a LibrePGP "AEAD Encrypted Data" packet (as produced by
+   * GnuPG's OCB mode), which PGPainless cannot decrypt.
+   */
+  internal fun containsNonStandardAEADPacket(ciphertext: ByteArray): Boolean {
+    return runCatching {
+      val stream = BCPGInputStream(PGPUtil.getDecoderStream(ciphertext.inputStream()))
+      while (true) {
+        when (stream.nextPacketTag()) {
+          PacketTags.AEAD_ENC_DATA -> return true
+          PacketTags.PUBLIC_KEY_ENC_SESSION,
+          PacketTags.SYMMETRIC_KEY_ENC_SESSION,
+          PacketTags.MARKER,
+          PacketTags.PADDING -> stream.readPacket()
+          else -> return false
+        }
       }
-      .get() != null
+      @Suppress("UNREACHABLE_CODE") false
+    }
+      .get() == true
   }
 }

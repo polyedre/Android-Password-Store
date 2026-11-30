@@ -7,7 +7,7 @@
 plugins {
   id("com.github.android-password-store.android-application")
   id("com.github.android-password-store.kotlin-android")
-  id("com.github.android-password-store.kotlin-kapt")
+  id("com.github.android-password-store.kotlin-ksp")
   id("com.github.android-password-store.versioning-plugin")
   id("com.github.android-password-store.sentry")
   id("com.github.android-password-store.rename-artifacts")
@@ -31,16 +31,14 @@ android {
 
   packaging {
     resources.excludes.add("META-INF/versions/**")
-    // BouncyCastle 1.86 jars each ship the same license files.
+    // BouncyCastle jars each ship the same license files.
     resources.pickFirsts.addAll(listOf("META-INF/LICENSE.md", "META-INF/NOTICE.md"))
   }
 }
 
 dependencies {
   implementation(platform(libs.compose.bom))
-  kapt(libs.dagger.hilt.compiler)
-  // Hilt's processor must be able to read Kotlin 2.4 metadata.
-  kapt(libs.kotlin.metadataJvm)
+  ksp(libs.dagger.hilt.compiler)
   implementation(libs.androidx.annotation)
   coreLibraryDesugaring(libs.android.desugarJdkLibs)
   implementation(projects.autofillParser)

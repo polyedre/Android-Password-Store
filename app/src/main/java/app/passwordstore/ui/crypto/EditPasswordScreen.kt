@@ -99,7 +99,7 @@ private fun createTestEntry() =
     |otpauth://totp/ACME%20Co:john@example.com?secret=HXDMVJECJJWSRB3HWIZR4IFUGFTMXBOZ&issuer=ACME%20Co&algorithm=SHA1&digits=6&period=30
     |login: msfjarvis
     |URL: example.com
-  """
+    """
       .trimMargin()
       .encodeToByteArray(),
   )

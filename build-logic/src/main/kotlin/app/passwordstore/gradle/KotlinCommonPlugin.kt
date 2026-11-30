@@ -28,6 +28,10 @@ class KotlinCommonPlugin : Plugin<Project> {
           if (!this@task.name.contains("test", ignoreCase = true) && !isAppModule) {
             freeCompilerArgs.add("-Xexplicit-api=strict")
           }
+          if (project.hasKotlinResultDependency()) {
+            // Call sites check `isOk`/`isErr` before accessing `value`/`error`.
+            optIn.addAll(KOTLIN_RESULT_OPT_INS)
+          }
         }
       }
       withType<Test>().configureEach {
@@ -37,7 +41,19 @@ class KotlinCommonPlugin : Plugin<Project> {
     }
   }
 
+  private fun Project.hasKotlinResultDependency(): Boolean {
+    return configurations.any {
+      it.dependencies.any { dependency -> dependency.group == "com.michael-bull.kotlin-result" }
+    }
+  }
+
   companion object {
+    private val KOTLIN_RESULT_OPT_INS =
+      listOf(
+        "com.github.michaelbull.result.annotation.UnsafeResultValueAccess",
+        "com.github.michaelbull.result.annotation.UnsafeResultErrorAccess",
+      )
+
     private val ADDITIONAL_COMPILER_ARGS =
       listOf("-opt-in=kotlin.RequiresOptIn", "-Xsuppress-version-warnings")
 

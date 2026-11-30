@@ -19,10 +19,6 @@ object LintConfig {
     noLines = false
     showAll = true
     explainIssues = true
-    textReport = false
-    xmlReport = false
-    htmlReport = true
-    sarifReport = true
     // Noisy, not particularly actionable
     disable += "DuplicateStrings"
     // We deal with dependency upgrades separately
