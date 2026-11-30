@@ -333,9 +333,7 @@ class PasswordFragment : Fragment(R.layout.password_recycler_view) {
             }
           }
       }
-      .onErr {
-        throw ClassCastException("$context must implement OnFragmentInteractionListener")
-      }
+      .onErr { throw ClassCastException("$context must implement OnFragmentInteractionListener") }
   }
 
   private fun requireStore() = requireActivity() as PasswordStore

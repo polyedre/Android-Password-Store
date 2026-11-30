@@ -83,9 +83,7 @@ class SelectFolderFragment : Fragment(R.layout.password_recycler_view) {
             }
           }
       }
-      .onErr {
-        throw ClassCastException("$context must implement OnFragmentInteractionListener")
-      }
+      .onErr { throw ClassCastException("$context must implement OnFragmentInteractionListener") }
   }
 
   val currentDir: File
