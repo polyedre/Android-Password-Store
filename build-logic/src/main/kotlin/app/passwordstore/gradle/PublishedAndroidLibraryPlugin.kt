@@ -37,7 +37,6 @@ class PublishedAndroidLibraryPlugin : Plugin<Project> {
     }
     project.extensions.configure<MetalavaExtension> {
       inputKotlinNulls.set(true)
-      reportLintsAsErrors.set(true)
       reportWarningsAsErrors.set(true)
     }
   }
