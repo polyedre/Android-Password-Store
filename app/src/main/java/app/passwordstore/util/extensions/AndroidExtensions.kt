@@ -48,6 +48,7 @@ val Context.clipboard
 fun Context.getEncryptedGitPrefs() = getEncryptedPrefs("git_operation")
 
 /** Get an instance of [EncryptedSharedPreferences] with the given [fileName] */
+@Suppress("DEPRECATION") // androidx.security:security-crypto has no replacement yet.
 private fun Context.getEncryptedPrefs(fileName: String): SharedPreferences {
   val masterKeyAlias =
     MasterKey.Builder(applicationContext).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()

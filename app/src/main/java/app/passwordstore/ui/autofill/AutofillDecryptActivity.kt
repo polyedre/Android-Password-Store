@@ -219,12 +219,13 @@ class AutofillDecryptActivity : BasePGPActivity() {
   }
 
   private suspend fun decryptAgeCredential(file: File, passphrase: String): Credentials? {
-    val input =
-      runCatching { withContext(dispatcherProvider.io()) { file.readBytes().inputStream() } }
-        .getOrElse { e ->
-          logcat(ERROR) { e.asLog("File to decrypt not found") }
-          return null
-        }
+    val input = runCatching {
+      withContext(dispatcherProvider.io()) { file.readBytes().inputStream() }
+    }
+      .getOrElse { e ->
+        logcat(ERROR) { e.asLog("File to decrypt not found") }
+        return null
+      }
     val decrypted =
       repository
         .decryptAge(passphrase, input, ByteArrayOutputStream(), unlockedAgeIdentities)
@@ -233,9 +234,9 @@ class AutofillDecryptActivity : BasePGPActivity() {
           return null
         }
     return runCatching {
-        val entry = passwordEntryFactory.create(decrypted.toByteArray())
-        AutofillPreferences.credentialsFromStoreEntry(this, file, entry, directoryStructure)
-      }
+      val entry = passwordEntryFactory.create(decrypted.toByteArray())
+      AutofillPreferences.credentialsFromStoreEntry(this, file, entry, directoryStructure)
+    }
       .getOrElse { e ->
         logcat(ERROR) { e.asLog("Failed to parse password entry") }
         null
@@ -287,18 +288,18 @@ class AutofillDecryptActivity : BasePGPActivity() {
           }
           .onOk { result ->
             return runCatching {
-                runCatching {
-                    if (features.isEnabled(EnablePGPPassphraseCache)) {
-                      passphraseCache.cachePassphrase(this, identifiers.first(), password)
-                      settings.edit {
-                        putBoolean(PreferenceKeys.CLEAR_PASSPHRASE_CACHE, clearCache)
-                      }
-                    }
+              runCatching {
+                if (features.isEnabled(EnablePGPPassphraseCache)) {
+                  passphraseCache.cachePassphrase(this, identifiers.first(), password)
+                  settings.edit {
+                    putBoolean(PreferenceKeys.CLEAR_PASSPHRASE_CACHE, clearCache)
                   }
-                  .onErr { e -> logcat { e.asLog() } }
-                val entry = passwordEntryFactory.create(result.toByteArray())
-                AutofillPreferences.credentialsFromStoreEntry(this, file, entry, directoryStructure)
+                }
               }
+                .onErr { e -> logcat { e.asLog() } }
+              val entry = passwordEntryFactory.create(result.toByteArray())
+              AutofillPreferences.credentialsFromStoreEntry(this, file, entry, directoryStructure)
+            }
               .getOrElse { e ->
                 logcat(ERROR) { e.asLog("Failed to parse password entry") }
                 return null

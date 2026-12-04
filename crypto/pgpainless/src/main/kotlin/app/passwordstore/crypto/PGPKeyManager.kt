@@ -37,6 +37,7 @@ constructor(filesDir: String, private val dispatcher: CoroutineDispatcher) :
   private val keyDir = File(filesDir, KEY_DIR_NAME)
 
   /** @see KeyManager.addKey */
+  @Suppress("DEPRECATION") // PGPainless 2 v1 API, see PGPainlessCryptoHandler.
   override suspend fun addKey(key: PGPKey, replace: Boolean): Result<PGPKey, Throwable> =
     withContext(dispatcher) {
       runSuspendCatching {
@@ -110,7 +111,9 @@ constructor(filesDir: String, private val dispatcher: CoroutineDispatcher) :
               val userIdMatch =
                 keys
                   .map { key -> key to tryParseKeyring(key) }
-                  .firstOrNull { (_, keyRing) -> selector.firstMatch(keyRing) != null }
+                  .firstOrNull { (_, keyRing) ->
+                    keyRing?.publicKey?.userIDs?.asSequence()?.any(selector::test) == true
+                  }
               userIdMatch?.first
             }
           }

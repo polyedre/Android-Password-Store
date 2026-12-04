@@ -76,7 +76,7 @@ class PGPKeyManagerTest {
   @Test
   fun addKeyWithUnusableKey() =
     runTest(dispatcher) {
-      val error = keyManager.addKey(PGPKey(TestUtils.getAEADSecretKey())).unwrapError()
+      val error = keyManager.addKey(PGPKey(TestUtils.getSignOnlySecretKey())).unwrapError()
       assertEquals(UnusableKeyException, error)
     }
 
@@ -190,9 +190,13 @@ class PGPKeyManagerTest {
       assertTrue(keyManager.addKey(publicKey).isOk)
       val allKeys = keyManager.getAllKeys()
       assertTrue(allKeys.isOk)
-      assertEquals(1, allKeys.unwrap().size)
-      val key = allKeys.unwrap()[0]
-      assertContentEquals(publicKey.contents, key.contents)
+      assertEquals(1, allKeys.value.size)
+      val key = allKeys.value[0]
+      // The merged certificate is re-armored, so compare the key material rather than the armor.
+      assertContentEquals(
+        KeyUtils.tryParseKeyring(publicKey)?.encoded,
+        KeyUtils.tryParseKeyring(key)?.encoded,
+      )
     }
 
   @Test
@@ -214,7 +218,7 @@ class PGPKeyManagerTest {
 
       keyManager.getAllKeys().apply {
         assertTrue(this.isOk)
-        assertEquals(2, this.unwrap().size)
+        assertEquals(2, this.value.size)
       }
       val longKeyIds =
         arrayOf(
@@ -229,7 +233,7 @@ class PGPKeyManagerTest {
         val bobby1 = keyManager.getKeyById(idCollection[1])
         assertTrue(alice1.isOk)
         assertTrue(bobby1.isOk)
-        assertNotEquals(alice1.unwrap().contents, bobby1.unwrap().contents)
+        assertNotEquals(alice1.value.contents, bobby1.value.contents)
       }
     }
 }

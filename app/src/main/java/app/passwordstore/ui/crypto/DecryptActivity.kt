@@ -233,15 +233,15 @@ class DecryptActivity : BasePGPActivity() {
         lifecycleScope.launch(dispatcherProvider.main()) {
           decryptWithPassphrase(passphrase, gpgIdentifiers, authResult) {
             runCatching {
-                if (authResult is BiometricResult.Success) {
-                  passphraseCache.cachePassphrase(
-                    this@DecryptActivity,
-                    gpgIdentifiers.first(),
-                    passphrase,
-                  )
-                  settings.edit { putBoolean(PreferenceKeys.CLEAR_PASSPHRASE_CACHE, clearCache) }
-                }
+              if (authResult is BiometricResult.Success) {
+                passphraseCache.cachePassphrase(
+                  this@DecryptActivity,
+                  gpgIdentifiers.first(),
+                  passphrase,
+                )
+                settings.edit { putBoolean(PreferenceKeys.CLEAR_PASSPHRASE_CACHE, clearCache) }
               }
+            }
               .onErr { e -> logcat { e.asLog() } }
           }
         }

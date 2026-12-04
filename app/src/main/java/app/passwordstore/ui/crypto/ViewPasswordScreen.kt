@@ -18,10 +18,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.capitalize
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.tooling.preview.Preview
 import app.passwordstore.R
 import app.passwordstore.data.passfile.PasswordEntry
@@ -102,7 +102,7 @@ private fun ExtraContent(entry: PasswordEntry, modifier: Modifier = Modifier) {
       value = value,
       onValueChange = {},
       readOnly = true,
-      label = { Text(label.capitalize(Locale.current)) },
+      label = { Text(label.capitalize(LocalLocale.current)) },
       trailingIcon = { CopyButton(value, R.string.copy_label) },
       modifier = modifier.padding(bottom = SpacingMedium).fillMaxWidth(),
     )
@@ -126,7 +126,7 @@ private fun createTestEntry() =
     |otpauth://totp/ACME%20Co:john@example.com?secret=HXDMVJECJJWSRB3HWIZR4IFUGFTMXBOZ&issuer=ACME%20Co&algorithm=SHA1&digits=6&period=30
     |login: msfjarvis
     |URL: example.com
-  """
+    """
       .trimMargin()
       .encodeToByteArray(),
   )

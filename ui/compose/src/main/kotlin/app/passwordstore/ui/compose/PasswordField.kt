@@ -5,6 +5,7 @@
 
 package app.passwordstore.ui.compose
 
+import android.content.ClipData
 import androidx.annotation.StringRes
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -14,14 +15,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import kotlinx.coroutines.launch
 
 @Composable
 public fun PasswordField(
@@ -32,6 +35,8 @@ public fun PasswordField(
   readOnly: Boolean = false,
 ) {
   var visible by remember { mutableStateOf(initialVisibility) }
+  // SecureTextField needs a TextFieldState; keep the String-based TextField for this read-only use.
+  @Suppress("DEPRECATION")
   TextField(
     value = value,
     onValueChange = {},
@@ -71,8 +76,14 @@ public fun CopyButton(
   @StringRes buttonLabelRes: Int,
   modifier: Modifier = Modifier,
 ) {
-  val clipboard = LocalClipboardManager.current
-  IconButton(onClick = { clipboard.setText(AnnotatedString(textToCopy)) }, modifier = modifier) {
+  val clipboard = LocalClipboard.current
+  val scope = rememberCoroutineScope()
+  IconButton(
+    onClick = {
+      scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, textToCopy))) }
+    },
+    modifier = modifier,
+  ) {
     Icon(
       painter = painterResource(R.drawable.ic_content_copy),
       contentDescription = stringResource(buttonLabelRes),

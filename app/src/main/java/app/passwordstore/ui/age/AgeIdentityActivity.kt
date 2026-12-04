@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -29,7 +30,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -45,7 +46,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import app.passwordstore.R
@@ -355,8 +355,10 @@ private fun PassphraseDialog(
   onDismiss: () -> Unit,
   onConfirm: (String) -> Unit,
 ) {
-  var passphrase by remember { mutableStateOf("") }
-  var confirmation by remember { mutableStateOf("") }
+  val passphraseState = rememberTextFieldState()
+  val confirmationState = rememberTextFieldState()
+  val passphrase = passphraseState.text.toString()
+  val confirmation = confirmationState.text.toString()
   val mismatch = confirmPassphrase && passphrase != confirmation
   AlertDialog(
     onDismissRequest = onDismiss,
@@ -364,20 +366,14 @@ private fun PassphraseDialog(
     text = {
       Column(verticalArrangement = Arrangement.spacedBy(SpacingMedium)) {
         Text(message)
-        OutlinedTextField(
-          value = passphrase,
-          onValueChange = { passphrase = it },
+        OutlinedSecureTextField(
+          state = passphraseState,
           label = { Text(stringResource(R.string.age_identity_passphrase_hint)) },
-          visualTransformation = PasswordVisualTransformation(),
-          singleLine = true,
         )
         if (confirmPassphrase) {
-          OutlinedTextField(
-            value = confirmation,
-            onValueChange = { confirmation = it },
+          OutlinedSecureTextField(
+            state = confirmationState,
             label = { Text(stringResource(R.string.age_identity_passphrase_confirm_hint)) },
-            visualTransformation = PasswordVisualTransformation(),
-            singleLine = true,
             isError = mismatch,
           )
         }
@@ -412,8 +408,10 @@ private fun GenerateDialog(
   onGenerate: (useFingerprint: Boolean, passphrase: String) -> Unit,
 ) {
   var useFingerprint by remember { mutableStateOf(fingerprintAvailable) }
-  var passphrase by remember { mutableStateOf("") }
-  var confirmation by remember { mutableStateOf("") }
+  val passphraseState = rememberTextFieldState()
+  val confirmationState = rememberTextFieldState()
+  val passphrase = passphraseState.text.toString()
+  val confirmation = confirmationState.text.toString()
   val mismatch = !useFingerprint && passphrase != confirmation
   AlertDialog(
     onDismissRequest = onDismiss,
@@ -442,19 +440,13 @@ private fun GenerateDialog(
           style = MaterialTheme.typography.bodySmall,
         )
         if (!useFingerprint) {
-          OutlinedTextField(
-            value = passphrase,
-            onValueChange = { passphrase = it },
+          OutlinedSecureTextField(
+            state = passphraseState,
             label = { Text(stringResource(R.string.age_identity_passphrase_hint)) },
-            visualTransformation = PasswordVisualTransformation(),
-            singleLine = true,
           )
-          OutlinedTextField(
-            value = confirmation,
-            onValueChange = { confirmation = it },
+          OutlinedSecureTextField(
+            state = confirmationState,
             label = { Text(stringResource(R.string.age_identity_passphrase_confirm_hint)) },
-            visualTransformation = PasswordVisualTransformation(),
-            singleLine = true,
             isError = mismatch,
           )
         }

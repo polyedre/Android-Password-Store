@@ -35,33 +35,31 @@ public class AgeCryptoHandler @Inject constructor() :
     ciphertextStream: InputStream,
     outputStream: OutputStream,
     options: AgeDecryptOptions,
-  ): Result<Unit, CryptoHandlerException> =
-    runCatching {
-        if (keys.isEmpty()) throw NoKeysProvidedException
-        val identities = keys.flatMap { AgeKeyUtils.parseIdentities(it, passphrase) }
-        Age.decryptStream(identities, ciphertextStream, outputStream)
-      }
-      .mapError(::mapError)
+  ): Result<Unit, CryptoHandlerException> = runCatching {
+    if (keys.isEmpty()) throw NoKeysProvidedException
+    val identities = keys.flatMap { AgeKeyUtils.parseIdentities(it, passphrase) }
+    Age.decryptStream(identities, ciphertextStream, outputStream)
+  }
+    .mapError(::mapError)
 
   override fun encrypt(
     keys: List<AgeKey>,
     plaintextStream: InputStream,
     outputStream: OutputStream,
     options: AgeEncryptOptions,
-  ): Result<Unit, CryptoHandlerException> =
-    runCatching {
-        if (keys.isEmpty()) throw NoKeysProvidedException
-        // Recipients of plaintext identities can be derived without a passphrase. Protected
-        // identities must be paired with their stored public recipients by the caller instead.
-        require(keys.none(AgeKeyUtils::isPassphraseProtected)) {
-          "Cannot derive recipients from a passphrase protected identity"
-        }
-        AgeKeyUtils.recipientsOf(keys.flatMap { AgeKeyUtils.parseIdentities(it, "") })
-      }
-      .mapError(::mapError)
-      .andThen { recipients ->
-        encryptToRecipients(recipients, plaintextStream, outputStream, options)
-      }
+  ): Result<Unit, CryptoHandlerException> = runCatching {
+    if (keys.isEmpty()) throw NoKeysProvidedException
+    // Recipients of plaintext identities can be derived without a passphrase. Protected
+    // identities must be paired with their stored public recipients by the caller instead.
+    require(keys.none(AgeKeyUtils::isPassphraseProtected)) {
+      "Cannot derive recipients from a passphrase protected identity"
+    }
+    AgeKeyUtils.recipientsOf(keys.flatMap { AgeKeyUtils.parseIdentities(it, "") })
+  }
+    .mapError(::mapError)
+    .andThen { recipients ->
+      encryptToRecipients(recipients, plaintextStream, outputStream, options)
+    }
 
   /** Encrypts [plaintextStream] to every one of [recipients], as listed in `.age-recipients`. */
   public fun encryptToRecipients(
@@ -69,18 +67,17 @@ public class AgeCryptoHandler @Inject constructor() :
     plaintextStream: InputStream,
     outputStream: OutputStream,
     options: AgeEncryptOptions,
-  ): Result<Unit, CryptoHandlerException> =
-    runCatching {
-        if (recipients.isEmpty()) throw NoKeysProvidedException
-        val kageRecipients = AgeKeyUtils.toKageRecipients(recipients)
-        Age.encryptStream(
-          kageRecipients,
-          plaintextStream,
-          outputStream,
-          generateArmor = options.isOptionEnabled(AgeEncryptOptions.ASCII_ARMOR),
-        )
-      }
-      .mapError(::mapError)
+  ): Result<Unit, CryptoHandlerException> = runCatching {
+    if (recipients.isEmpty()) throw NoKeysProvidedException
+    val kageRecipients = AgeKeyUtils.toKageRecipients(recipients)
+    Age.encryptStream(
+      kageRecipients,
+      plaintextStream,
+      outputStream,
+      generateArmor = options.isOptionEnabled(AgeEncryptOptions.ASCII_ARMOR),
+    )
+  }
+    .mapError(::mapError)
 
   override fun canHandle(fileName: String): Boolean = fileName.endsWith(".$FILE_EXTENSION")
 

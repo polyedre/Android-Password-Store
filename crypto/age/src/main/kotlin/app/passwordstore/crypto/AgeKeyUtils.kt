@@ -150,13 +150,12 @@ public object AgeKeyUtils {
     val identity = X25519Identity.new()
     val recipient = AgeRecipient(identity.recipient().encodeToString())
     val created = Instant.now().truncatedTo(ChronoUnit.SECONDS)
-    val text =
-      buildString {
-          appendLine("# created: $created")
-          appendLine("# public key: ${recipient.value}")
-          appendLine(identity.encodeToString())
-        }
-        .encodeToByteArray()
+    val text = buildString {
+      appendLine("# created: $created")
+      appendLine("# public key: ${recipient.value}")
+      appendLine(identity.encodeToString())
+    }
+      .encodeToByteArray()
     if (passphrase.isNullOrEmpty()) return AgeKey(text) to recipient
     val out = ByteArrayOutputStream()
     Age.encryptStream(

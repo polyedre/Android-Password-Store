@@ -1,5 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<issues format="6" by="lint 8.6.0" type="baseline" client="gradle" dependencies="false" name="AGP (8.6.0)" variant="all" version="8.6.0">
+<issues format="6" by="lint 9.5.3" type="baseline" client="gradle" dependencies="false" name="AGP (9.5.3)" variant="all" version="9.5.3">
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="          scenarioBuilder.fillUsername = scenarioBuilder.username!!.isVisible == true"
+        errorLine2="                                                                 ~~">
+        <location
+            file="src/main/java/com/github/androidpasswordstore/autofillparser/AutofillStrategyDsl.kt"
+            line="361"
+            column="66"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="  val autofillId: AutofillId = node.autofillId!!"
+        errorLine2="                                              ~~">
+        <location
+            file="src/main/java/com/github/androidpasswordstore/autofillparser/FormField.kt"
+            line="117"
+            column="47"/>
+    </issue>
 
     <issue
         id="RawDispatchersUse"
@@ -10,6 +32,39 @@
             file="src/main/java/mozilla/components/lib/publicsuffixlist/PublicSuffixList.kt"
             line="31"
             column="37"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="    val uri = Uri.parse(origin) ?: return null"
+        errorLine2="              ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/github/androidpasswordstore/autofillparser/AutofillFormParser.kt"
+            line="153"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="  val testWebIntent = Intent(Intent.ACTION_VIEW).apply { data = Uri.parse(&quot;https://example.org&quot;) }"
+        errorLine2="                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/github/androidpasswordstore/autofillparser/FeatureAndTrustDetection.kt"
+            line="247"
+            column="65"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="  val testWebIntent = Intent(Intent.ACTION_VIEW).apply { data = Uri.parse(&quot;https://example.org&quot;) }"
+        errorLine2="                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/github/androidpasswordstore/autofillparser/FeatureAndTrustDetection.kt"
+            line="247"
+            column="65"/>
     </issue>
 
 </issues>

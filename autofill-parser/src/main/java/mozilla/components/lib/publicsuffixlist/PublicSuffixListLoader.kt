@@ -16,16 +16,15 @@ private const val PUBLIC_SUFFIX_LIST_FILE = "publicsuffixes"
 
 internal object PublicSuffixListLoader {
 
-  fun load(inputStream: BufferedInputStream): PublicSuffixListData =
-    inputStream.use { stream ->
-      val publicSuffixSize = stream.readInt()
-      val publicSuffixBytes = stream.readFully(publicSuffixSize)
+  fun load(inputStream: BufferedInputStream): PublicSuffixListData = inputStream.use { stream ->
+    val publicSuffixSize = stream.readInt()
+    val publicSuffixBytes = stream.readFully(publicSuffixSize)
 
-      val exceptionSize = stream.readInt()
-      val exceptionBytes = stream.readFully(exceptionSize)
+    val exceptionSize = stream.readInt()
+    val exceptionBytes = stream.readFully(exceptionSize)
 
-      PublicSuffixListData(publicSuffixBytes, exceptionBytes)
-    }
+    PublicSuffixListData(publicSuffixBytes, exceptionBytes)
+  }
 
   fun load(context: Context): PublicSuffixListData =
     load(context.assets.open(PUBLIC_SUFFIX_LIST_FILE).buffered())

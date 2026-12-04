@@ -22,6 +22,7 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 class PreferenceModule {
 
+  @Suppress("DEPRECATION") // androidx.security:security-crypto has no replacement yet.
   private fun createEncryptedPreferences(context: Context, fileName: String): SharedPreferences {
     val masterKeyAlias =
       MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()

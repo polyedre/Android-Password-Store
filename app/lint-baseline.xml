@@ -1,18 +1,590 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<issues format="6" by="lint 8.6.0" type="baseline" client="gradle" dependencies="false" name="AGP (8.6.0)" variant="all" version="8.6.0">
+<issues format="6" by="lint 9.5.3" type="baseline" client="gradle" dependencies="false" name="AGP (9.5.3)" variant="all" version="9.5.3">
 
     <issue
-        id="InvalidPackage"
-        message="Invalid package reference in library; not included in Android: `javax.naming.directory`. Referenced from `org.bouncycastle.cert.dane.fetcher.JndiDANEFetcherFactory`.">
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="          AgeIdentityEvent.Added(recipient ?: keyManager.getKeyId(key)!!, generated)"
+        errorLine2="                                                                      ~~">
         <location
-            file="$GRADLE_USER_HOME/caches/modules-2/files-2.1/org.bouncycastle/bcpkix-jdk18on/1.78.1/17b3541f736df97465f87d9f5b5dfa4991b37bb3/bcpkix-jdk18on-1.78.1.jar"/>
+            file="src/main/java/app/passwordstore/util/viewmodel/AgeIdentityViewModel.kt"
+            line="166"
+            column="71"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="  get() = getSystemService()!!"
+        errorLine2="                            ~~">
+        <location
+            file="src/main/java/app/passwordstore/util/extensions/AndroidExtensions.kt"
+            line="66"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="    val isSearchAction = intent?.getBooleanExtra(EXTRA_SEARCH_ACTION, true)!!"
+        errorLine2="                                                                           ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/autofill/AutofillDecryptActivity.kt"
+            line="80"
+            column="76"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="        val value = bundle.getString(PasswordDialog.PASSWORD_PHRASE_KEY)!!"
+        errorLine2="                                                                        ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/autofill/AutofillDecryptActivity.kt"
+            line="171"
+            column="73"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="          val passphrase = bundle.getString(PasswordDialog.PASSWORD_PHRASE_KEY)!!"
+        errorLine2="                                                                               ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/autofill/AutofillDecryptActivity.kt"
+            line="212"
+            column="80"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="          FormOrigin.Web(intent!!.getStringExtra(EXTRA_FORM_ORIGIN_WEB)!!)"
+        errorLine2="                               ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/autofill/AutofillFilterView.kt"
+            line="119"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="          FormOrigin.Web(intent!!.getStringExtra(EXTRA_FORM_ORIGIN_WEB)!!)"
+        errorLine2="                                                                       ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/autofill/AutofillFilterView.kt"
+            line="119"
+            column="72"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="          FormOrigin.App(intent!!.getStringExtra(EXTRA_FORM_ORIGIN_APP)!!)"
+        errorLine2="                               ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/autofill/AutofillFilterView.kt"
+            line="122"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="          FormOrigin.App(intent!!.getStringExtra(EXTRA_FORM_ORIGIN_APP)!!)"
+        errorLine2="                                                                       ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/autofill/AutofillFilterView.kt"
+            line="122"
+            column="72"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="      AutofillDecryptActivity.makeDecryptFileIntent(item.file, intent!!.extras!!, this)"
+        errorLine2="                                                                     ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/autofill/AutofillFilterView.kt"
+            line="236"
+            column="70"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="      AutofillDecryptActivity.makeDecryptFileIntent(item.file, intent!!.extras!!, this)"
+        errorLine2="                                                                              ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/autofill/AutofillFilterView.kt"
+            line="236"
+            column="79"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="        matchPreferences.getStringSet(matchesKey(formOrigin), emptySet())!!.map { File(it) }"
+        errorLine2="                                                                         ~~">
+        <location
+            file="src/main/java/app/passwordstore/util/autofill/AutofillMatcher.kt"
+            line="112"
+            column="74"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="        matchPreferences.getStringSet(matchesKey(formOrigin), emptySet())!!.map { File(it) }"
+        errorLine2="                                                                         ~~">
+        <location
+            file="src/main/java/app/passwordstore/util/autofill/AutofillMatcher.kt"
+            line="148"
+            column="74"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="          repo.resolve(intent.getStringExtra(EXTRA_FOLDER_NAME)!!).absolutePath,"
+        errorLine2="                                                               ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/autofill/AutofillSaveActivity.kt"
+            line="112"
+            column="64"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="          val createdPath = data.getStringExtra(&quot;CREATED_FILE&quot;)!!"
+        errorLine2="                                                               ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/autofill/AutofillSaveActivity.kt"
+            line="124"
+            column="64"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="      ?: directoryStructure.getAccountPartFor(relativeFile)!!"
+        errorLine2="                                                           ~~">
+        <location
+            file="src/main/java/app/passwordstore/util/autofill/AutofillViewUtils.kt"
+            line="85"
+            column="60"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="        GitOp.CLONE -> CloneOperation(this, gitSettings.url!!)"
+        errorLine2="                                                           ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/git/base/BaseGitActivity.kt"
+            line="83"
+            column="60"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="  val repoPath by unsafeLazy { intent.getStringExtra(&quot;REPO_PATH&quot;)!! }"
+        errorLine2="                                                                 ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/crypto/BasePGPActivity.kt"
+            line="51"
+            column="66"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="  val fullPath by unsafeLazy { intent.getStringExtra(&quot;FILE_PATH&quot;)!! }"
+        errorLine2="                                                                 ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/crypto/BasePGPActivity.kt"
+            line="54"
+            column="66"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="        message!!,"
+        errorLine2="               ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/dialogs/BasicBottomSheet.kt"
+            line="169"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="        val passphrase = bundle.getString(PasswordDialog.PASSWORD_PHRASE_KEY)!!"
+        errorLine2="                                                                             ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/crypto/DecryptActivity.kt"
+            line="231"
+            column="78"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="      showEntry(result.get()!!.toByteArray())"
+        errorLine2="                            ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/crypto/DecryptActivity.kt"
+            line="263"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="          val passphrase = bundle.getString(PasswordDialog.PASSWORD_PHRASE_KEY)!!"
+        errorLine2="                                                                               ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/crypto/DecryptActivity.kt"
+            line="330"
+            column="80"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="      error == null -> showEntry(result.get()!!.toByteArray())"
+        errorLine2="                                             ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/crypto/DecryptActivity.kt"
+            line="350"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="        items.add(FieldItem.createPasswordField(getString(R.string.password), entry.password!!))"
+        errorLine2="                                                                                            ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/crypto/DecryptActivity.kt"
+            line="378"
+            column="93"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="        items.add(FieldItem.createUsernameField(getString(R.string.username), entry.username!!))"
+        errorLine2="                                                                                            ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/crypto/DecryptActivity.kt"
+            line="389"
+            column="93"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="            value = entry.password!!,"
+        errorLine2="                                  ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/crypto/EditPasswordScreen.kt"
+            line="58"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="  override val message = super.message!!"
+        errorLine2="                                      ~~">
+        <location
+            file="src/main/java/app/passwordstore/util/git/ErrorMessages.kt"
+            line="20"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="      val nextCause = cause.cause!!"
+        errorLine2="                                 ~~">
+        <location
+            file="src/main/java/app/passwordstore/util/git/ErrorMessages.kt"
+            line="63"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="        createDirectory(requireArguments().getString(CURRENT_DIR_EXTRA)!!)"
+        errorLine2="                                                                       ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/dialogs/FolderCreationDialogFragment.kt"
+            line="33"
+            column="72"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="  protected val repository = PasswordRepository.repository!!"
+        errorLine2="                                                          ~~">
+        <location
+            file="src/main/java/app/passwordstore/util/git/operation/GitOperation.kt"
+            line="72"
+            column="59"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="            handleImportResult(runCatching { importKey(lastBytes!!, replace = true) })"
+        errorLine2="                                                                ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/pgp/PGPKeyImportActivity.kt"
+            line="97"
+            column="65"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="    val targetPasswordFile = targetDirectory.createFile(&quot;application/octet-stream&quot;, name!!)"
+        errorLine2="                                                                                        ~~">
+        <location
+            file="src/main/java/app/passwordstore/util/services/PasswordExportService.kt"
+            line="87"
+            column="89"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="        val newDir = targetDirectory.createDirectory(file.name!!)"
+        errorLine2="                                                              ~~">
+        <location
+            file="src/main/java/app/passwordstore/util/services/PasswordExportService.kt"
+            line="107"
+            column="63"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="        copyDirToDir(file, newDir!!)"
+        errorLine2="                                 ~~">
+        <location
+            file="src/main/java/app/passwordstore/util/services/PasswordExportService.kt"
+            line="108"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="            actionMode!!.title ="
+        errorLine2="                      ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/passwords/PasswordFragment.kt"
+            line="155"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="            actionMode!!.invalidate()"
+        errorLine2="                      ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/passwords/PasswordFragment.kt"
+            line="161"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="            actionMode!!.finish()"
+        errorLine2="                      ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/passwords/PasswordFragment.kt"
+            line="163"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="                recyclerView.layoutManager!!.onRestoreInstanceState(it)"
+        errorLine2="                                          ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/passwords/PasswordFragment.kt"
+            line="205"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="      recyclerViewState = binding.passRecycler.layoutManager!!.onSaveInstanceState(),"
+        errorLine2="                                                            ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/passwords/PasswordFragment.kt"
+            line="373"
+            column="61"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="    val storedConfig = repository!!.config"
+        errorLine2="                                 ~~">
+        <location
+            file="src/main/java/app/passwordstore/data/repo/PasswordRepository.kt"
+            line="62"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="  fun requireSelectionTracker() = selectionTracker!!"
+        errorLine2="                                                  ~~">
+        <location
+            file="src/main/java/app/passwordstore/util/viewmodel/SearchableRepositoryViewModel.kt"
+            line="480"
+            column="51"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="      .setShortLabel(shortcut.shortLabel!!)"
+        errorLine2="                                        ~~">
+        <location
+            file="src/main/java/app/passwordstore/util/shortcuts/ShortcutHandler.kt"
+            line="92"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="      .setLongLabel(shortcut.longLabel!!)"
+        errorLine2="                                      ~~">
+        <location
+            file="src/main/java/app/passwordstore/util/shortcuts/ShortcutHandler.kt"
+            line="93"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="      .setIntent(shortcut.intent!!)"
+        errorLine2="                                ~~">
+        <location
+            file="src/main/java/app/passwordstore/util/shortcuts/ShortcutHandler.kt"
+            line="95"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="      androidKeystore.sshPublicKey!!"
+        errorLine2="                                  ~~">
+        <location
+            file="src/main/java/app/passwordstore/util/git/sshj/SshKey.kt"
+            line="318"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="      androidKeystore.sshPrivateKey!!"
+        errorLine2="                                   ~~">
+        <location
+            file="src/main/java/app/passwordstore/util/git/sshj/SshKey.kt"
+            line="329"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="      parseSshPublicKey(sshPublicKey!!)!!"
+        errorLine2="                                    ~~">
+        <location
+            file="src/main/java/app/passwordstore/util/git/sshj/SshKey.kt"
+            line="345"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="      parseSshPublicKey(sshPublicKey!!)!!"
+        errorLine2="                                       ~~">
+        <location
+            file="src/main/java/app/passwordstore/util/git/sshj/SshKey.kt"
+            line="345"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="            value = entry.password!!,"
+        errorLine2="                                  ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/crypto/ViewPasswordScreen.kt"
+            line="64"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="            value = entry.username!!,"
+        errorLine2="                                  ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/crypto/ViewPasswordScreen.kt"
+            line="84"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="AvoidUsingNotNullOperator"
+        message="Avoid using the `!!` operator"
+        errorLine1="            trailingIcon = { CopyButton(entry.username!!, R.string.copy_label) },"
+        errorLine2="                                                      ~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/crypto/ViewPasswordScreen.kt"
+            line="88"
+            column="55"/>
     </issue>
 
     <issue
         id="InvalidPackage"
-        message="Invalid package reference in library; not included in Android: `javax.naming`. Referenced from `org.bouncycastle.cert.dane.fetcher.JndiDANEFetcherFactory.1`.">
+        message="Invalid package reference in org.bouncycastle:bcpkix-jdk18on; not included in Android: `javax.naming.directory`. Referenced from `org.bouncycastle.cert.dane.fetcher.JndiDANEFetcherFactory`.">
         <location
-            file="$GRADLE_USER_HOME/caches/modules-2/files-2.1/org.bouncycastle/bcpkix-jdk18on/1.78.1/17b3541f736df97465f87d9f5b5dfa4991b37bb3/bcpkix-jdk18on-1.78.1.jar"/>
+            file="$GRADLE_USER_HOME/caches/modules-2/files-2.1/org.bouncycastle/bcpkix-jdk18on/1.87/ce798f0dafb058963024bbe1096f77192cf3edd7/bcpkix-jdk18on-1.87.jar"/>
+    </issue>
+
+    <issue
+        id="InvalidPackage"
+        message="Invalid package reference in org.bouncycastle:bcpkix-jdk18on; not included in Android: `javax.naming`. Referenced from `org.bouncycastle.cert.dane.fetcher.JndiDANEFetcherFactory.1`.">
+        <location
+            file="$GRADLE_USER_HOME/caches/modules-2/files-2.1/org.bouncycastle/bcpkix-jdk18on/1.87/ce798f0dafb058963024bbe1096f77192cf3edd7/bcpkix-jdk18on-1.87.jar"/>
     </issue>
 
     <issue
@@ -29,7 +601,7 @@
         errorLine2="                ~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/passwordstore/util/git/sshj/SshKey.kt"
-            line="238"
+            line="239"
             column="17"/>
     </issue>
 
@@ -40,7 +612,7 @@
         errorLine2="                ~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/passwordstore/util/git/sshj/SshKey.kt"
-            line="247"
+            line="249"
             column="17"/>
     </issue>
 
@@ -51,8 +623,30 @@
         errorLine2="                ~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/passwordstore/util/git/sshj/SshKey.kt"
-            line="259"
+            line="261"
             column="17"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        message="Statement must run from `@WorkerThread`, incompatible with earlier code that must run from `@{Main,Ui}Thread`"
+        errorLine1="          R.id.menu_pin_password -> {"
+        errorLine2="          ^">
+        <location
+            file="src/main/java/app/passwordstore/ui/passwords/PasswordFragment.kt"
+            line="256"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        message="Branch must run from `@WorkerThread`, incompatible with the other that must run from `@{Main,Ui}Thread`"
+        errorLine1="            } else {"
+        errorLine2="                   ^">
+        <location
+            file="src/main/java/app/passwordstore/ui/passwords/PasswordFragment.kt"
+            line="326"
+            column="20"/>
     </issue>
 
     <issue
@@ -62,7 +656,7 @@
         errorLine2="                              ~~~~~~~~~~~">
         <location
             file="src/main/java/app/passwordstore/ui/adapters/FieldItemAdapter.kt"
-            line="69"
+            line="68"
             column="31"/>
     </issue>
 
@@ -73,7 +667,7 @@
         errorLine2="                              ~~~~~~~~~~~">
         <location
             file="src/main/java/app/passwordstore/ui/adapters/FieldItemAdapter.kt"
-            line="69"
+            line="68"
             column="31"/>
     </issue>
 
@@ -213,13 +807,57 @@
     </issue>
 
     <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="            data = Uri.parse(&quot;package:${BuildConfig.APPLICATION_ID}&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/settings/AutofillSettings.kt"
+            line="76"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="            data = Uri.parse(&quot;package:${BuildConfig.APPLICATION_ID}&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/settings/AutofillSettings.kt"
+            line="76"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="ComposeUnstableCollections"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;AgeIdentityItem> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `identities: ImmutableList&lt;AgeIdentityItem>` or create an `@Immutable` wrapper for this class: `@Immutable data class IdentitiesList(val items: List&lt;AgeIdentityItem>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="  identities: List&lt;AgeIdentityItem>,"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/age/AgeIdentityActivity.kt"
+            line="268"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="ComposeUnstableReceiver"
+        message="Instance composable functions on non-stable classes will always be recomposed. If possible, make the receiver type stable or refactor this function if that isn&apos;t possible.&#xA;&#xA;See https://slackhq.github.io/compose-lints/rules/#unstable-receivers for more information."
+        errorLine1="  private fun EventDialog(event: AgeIdentityEvent?) {"
+        errorLine2="              ~~~~~~~~~~~">
+        <location
+            file="src/main/java/app/passwordstore/ui/age/AgeIdentityActivity.kt"
+            line="159"
+            column="15"/>
+    </issue>
+
+    <issue
         id="SetTextI18n"
         message="Number formatting does not take into account locale settings. Consider using `String.format` instead."
         errorLine1="    binding.passwordLengthText.setText(prefs.getInt(DICEWARE_LENGTH, 5).toString())"
         errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/passwordstore/ui/dialogs/DicewarePasswordGeneratorDialogFragment.kt"
-            line="46"
+            line="45"
             column="40"/>
     </issue>
 
@@ -230,7 +868,7 @@
         errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/passwordstore/ui/dialogs/PasswordGeneratorDialogFragment.kt"
-            line="54"
+            line="53"
             column="34"/>
     </issue>
 
